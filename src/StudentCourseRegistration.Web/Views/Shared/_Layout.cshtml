@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | Student Course Registration</title>
+    <link rel="icon" href="~/img/book.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+</head>
+<body>
+    <header>
+        <div class="container d-flex align-items-center gap-3">
+            <img src="~/img/book.svg" width="44" height="44" alt="" />
+            <span>Student Course Registration</span>
+        </div>
+    </header>
+    <main class="container my-auto">
+        @RenderBody()
+    </main>
+    <footer>
+        <div class="container d-flex justify-content-between flex-wrap gap-2">
+            <span>Student Course Registration</span>
+            <time id="today"></time>
+        </div>
+    </footer>
+</body>
+</html>

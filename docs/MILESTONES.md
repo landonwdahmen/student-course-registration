@@ -1,0 +1,18 @@
+# Delivery plan
+
+| Stage | Status | Review criteria |
+|---|---|---|
+| M0 | Complete | Requirements and architecture planned. |
+| M1 | Complete | Foundation checks below and owner approval. |
+| M2 | Planned | Authentication and role authorization verified. |
+| M3 | Planned | Database design and semester catalog support search, sorting and prerequisite definitions. |
+| M4 | Planned | Server checks completions and accepts or rejects registration requests with feedback. |
+| M5 | Planned | Students manage registrations and administrators review and decide requests. |
+| M6 | Planned | All 16 requirements verified, security reviewed and Version 1.0 ready for release. |
+| M7 | Conditional | After successful Version 1.0, evaluate enhancements and compare technical approaches. |
+| M8 | Conditional | Regression checks pass for Version 2.0 release. |
+| M9 | Planned | Rehearse the demo and technical walkthrough. |
+
+## M1 review gate
+
+See [verification evidence](TESTING.md). Both projects must restore and build, the local EF CLI must run and the HTTP test must pass. Verify isolated PostgreSQL health and a real application query, trusted local HTTPS, rendered preview and local assets. Review docs, Git exclusions, credential handling and isolation. Confirm no later functionality was introduced. Owner approved M1 on December 9, 2026.

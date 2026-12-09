@@ -1,0 +1,8 @@
+# M1 decisions
+
+- Use the SDK's XML .slnx format for a readable list of projects. global.json selects SDK 10.0.404 with latestPatch, allowing servicing updates within 10.0.4xx. No SDK or runtime changes.
+- Keep the requested postgres:16.15 image for the loopback-only M1 check with an empty database. [PostgreSQL advisories](https://www.postgresql.org/support/security/16/) list server fixes in 16.16, including CVE-2026-116332. Recommend testing and moving to [16.16](https://www.postgresql.org/support/versioning/) before loading data or expanding access. Isolation reduces exposure and does not fix these vulnerabilities.
+- Compose's initial registration user is a local database superuser. Use a separate least-privilege role before deploying. The local password is plaintext in the ignored .env and visible to Docker administrators. The image initializes credentials only on an empty volume. Retain .env across restarts.
+- Use MVC with Razor and local assets for offline use. Keep the database diagnostic separate so HTTP tests can run without a database. Defer Identity, migrations, GitHub setup and CI to later work.
+- EF Core, Relational, Design and the local CLI use 10.0.16. [Npgsql provider 10.0.4](https://www.nuget.org/packages/Npgsql.EntityFrameworkCore.PostgreSQL/10.0.4) allows EF 10.0.15 up to but excluding 11. Its minimum created a 10.0.15 versus 10.0.16 Relational assembly conflict in tests because Design is private. Referencing Relational directly propagates the selected version to both projects.
+- MVC Testing matches the installed ASP.NET Core 10.0.15 runtime. Use the compatible cached Test SDK 18.8.1 and Visual Studio adapter 3.1.5 with xUnit 2.9.3. Bootstrap 5.3.3 CSS comes from the SDK template. No Bootstrap JavaScript components are needed.
