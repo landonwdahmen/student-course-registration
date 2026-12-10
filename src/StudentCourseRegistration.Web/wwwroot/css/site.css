@@ -42,6 +42,43 @@ h1 {
     line-height: 1.7;
 }
 footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; color: #506762; }
+.site-brand, .site-nav a:not(.btn) { color: #133e39; }
+.site-brand { text-decoration: none; }
+.site-nav { font-size: .95rem; letter-spacing: normal; }
+.signed-in-user { color: #49625d; overflow-wrap: anywhere; }
+.btn-forest {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #133e39;
+    --bs-btn-border-color: #133e39;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #26564e;
+    --bs-btn-hover-border-color: #26564e;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #26564e;
+    --bs-btn-active-border-color: #26564e;
+}
+.btn-outline-forest {
+    --bs-btn-color: #133e39;
+    --bs-btn-border-color: #133e39;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #133e39;
+    --bs-btn-hover-border-color: #133e39;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #133e39;
+    --bs-btn-active-border-color: #133e39;
+}
+.site-nav a:focus-visible, .site-brand:focus-visible, .btn:focus-visible, .form-control:focus-visible {
+    outline: 2px solid #9b5d15;
+    outline-offset: 3px;
+}
+.account-panel, .dashboard-panel {
+    border-top: 3px solid #c68129;
+    padding-top: 1.5rem;
+}
+.account-panel { max-width: 27rem; margin-inline: auto; }
+.form-error { color: #922c2c; }
+.form-error ul { padding-left: 1.25rem; }
+.validation-summary-valid { display: none; }
 @media (max-width: 991px) {
     .welcome { max-width: 34rem; margin: auto; }
     .intro { margin-bottom: 2rem; }

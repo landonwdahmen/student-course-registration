@@ -1,15 +1,28 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudentCourseRegistration.Web.Data;
+using StudentCourseRegistration.Web.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("Registration")
         ?? throw new InvalidOperationException("Set ConnectionStrings__Registration before using the database.");
     options.UseNpgsql(connectionString);
 });
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>();
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -22,6 +35,19 @@ if (args.Contains("--check-db"))
     return;
 }
 
+if (args.Contains("--seed-demo"))
+{
+    if (!app.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException("Demo accounts can only be seeded in Development.");
+    }
+
+    await using var scope = app.Services.CreateAsyncScope();
+    await DemoAccountSeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
+    Console.WriteLine("Development demo accounts and roles are ready.");
+    return;
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -30,6 +56,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapStaticAssets();
 app.MapControllerRoute(
     name: "default",

@@ -15,3 +15,9 @@
 - Preserved all unrelated project containers, images and volumes.
 - The PostgreSQL patch recommendation from M1 is resolved.
 - The NuGet certificate revocation verification warning remains outstanding.
+
+## M2 decisions
+
+- Pin Microsoft.AspNetCore.Identity.EntityFrameworkCore to 10.0.16. It matches EF Core Relational 10.0.16 and resolves Identity Core and Stores at 10.0.16. The selected Identity package includes the fix for [CVE-2026-136581](https://github.com/advisories/GHSA-47j5-f64q-w7xc), which concerns passkey processing. M2 exposes username/password authentication.
+- Apply the Identity migration explicitly and run demo seeding as a separate Development command. Keep generated demo passwords in ignored local configuration and use a transaction for role and user setup. Existing demo passwords are verified on repeat runs.
+- Give the integration suite a fresh PostgreSQL database for every run. The fixture removes only the temporary database it created and does not run migrations against the development database.

@@ -28,5 +28,6 @@ public class HomePageTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
         Assert.Contains("Welcome | Student Course Registration", html);
         Assert.Contains("Development preview", html);
+        Assert.Contains("href=\"/Account/Login\"", html);
     }
 }

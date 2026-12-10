@@ -11,9 +11,32 @@
 </head>
 <body>
     <header>
-        <div class="container d-flex align-items-center gap-3">
-            <img src="~/img/book.svg" width="44" height="44" alt="" />
-            <span>Student Course Registration</span>
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <a class="site-brand d-flex align-items-center gap-3" asp-controller="Home" asp-action="Index">
+                <img src="~/img/book.svg" width="44" height="44" alt="" />
+                <span>Student Course Registration</span>
+            </a>
+            <nav class="site-nav d-flex flex-wrap align-items-center gap-3" aria-label="Main navigation">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (User.IsInRole(RoleNames.Administrator))
+                    {
+                        <a asp-controller="AdministratorDashboard" asp-action="Index">Administrator dashboard</a>
+                    }
+                    @if (User.IsInRole(RoleNames.Student))
+                    {
+                        <a asp-controller="StudentDashboard" asp-action="Index">Student dashboard</a>
+                    }
+                    <span class="signed-in-user">@User.Identity.Name</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="btn btn-outline-forest">Sign out</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-forest" asp-controller="Account" asp-action="Login">Sign in</a>
+                }
+            </nav>
         </div>
     </header>
     <main class="container my-auto">

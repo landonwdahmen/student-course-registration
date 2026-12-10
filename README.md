@@ -1,6 +1,6 @@
 # Student Course Registration
 
-A traditional ASP.NET Core MVC application for student registration and administrator review. M1 provides a preview page, PostgreSQL infrastructure, an EF Core connectivity check and an HTTP smoke test. All [functional requirements](docs/REQUIREMENTS.md) remain pending.
+A traditional ASP.NET Core MVC application for student registration and administrator review. M2 provides shared sign-in, sign-out and role-protected dashboards backed by ASP.NET Core Identity and PostgreSQL. See the [requirement status](docs/REQUIREMENTS.md).
 
 ## Local setup in PowerShell
 
@@ -14,7 +14,6 @@ dotnet tool restore
 dotnet ef --version
 dotnet restore StudentCourseRegistration.slnx
 dotnet build StudentCourseRegistration.slnx --no-restore
-dotnet test StudentCourseRegistration.slnx --no-build
 ```
 
 In a dedicated PowerShell session, run the following from the repository root. The script creates an ignored .env with a random password if absent and sets process environment variables for Compose and the application. Run it again in each new session. If script execution is disabled, inspect the script and use Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned for the dedicated session. Keep the file with the existing data volume. Never share it or print the resolved Compose configuration.
@@ -25,15 +24,20 @@ docker compose ps -a
 Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -In 5435,5183,7183
 ```
 
-Before the first start, confirm the ports and resource names in [compose.yaml](compose.yaml) are free. On later runs, port 5435 may already belong to this service. See the [PostgreSQL patch recommendation](docs/DECISIONS.md).
+Before the first start, confirm the ports and resource names in [compose.yaml](compose.yaml) are free. On later runs, port 5435 may already belong to this service.
 
 ```powershell
 docker compose up -d --wait postgres
 docker compose ps
 dotnet run --project src/StudentCourseRegistration.Web --no-build -- --check-db
+dotnet ef database update --project src/StudentCourseRegistration.Web --no-build
+.\scripts\Initialize-DemoAccounts.ps1
+dotnet test StudentCourseRegistration.slnx --no-build
 dotnet run --project src/StudentCourseRegistration.Web --no-build --launch-profile https
 ```
 
-Open [the preview](https://localhost:7183/). Stop the app with Ctrl+C. To pause this database while keeping its data, run `docker compose stop postgres`. Close the dedicated shell to discard its environment variables.
+The development seed script generates a different password for each fictional account and stores it in the ignored `.local/demo-accounts.json` file. Open it locally with `notepad.exe .\.local\demo-accounts.json` and use the value for `student1`, `student2`, `student3`, `student4` or `admin`. For custom passwords on a fresh database, privately create the same JSON file with those five keys and your chosen Identity-compliant values before seeding. Keep the file with the database volume. Rerunning the script verifies existing passwords and completes role setup. Keep the file private and avoid printing it. The full suite creates and cleans up its own temporary database.
+
+Open [the sign-in page](https://localhost:7183/Account/Login). Stop the app with Ctrl+C. To pause this database while keeping its data, run `docker compose stop postgres`. Close the dedicated shell to discard its environment variables.
 
 For more detail see [testing](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [milestones](docs/MILESTONES.md), [learning notes](docs/LEARNING.md) and [demo plan](docs/DEMO.md).

@@ -10,10 +10,14 @@ dotnet ef --version
 dotnet restore StudentCourseRegistration.slnx -p:NuGetAuditMode=all
 dotnet package list --vulnerable --include-transitive --no-restore
 dotnet build StudentCourseRegistration.slnx --no-restore
+.\scripts\Set-LocalDatabase.ps1
+docker compose up -d --wait postgres
 dotnet test StudentCourseRegistration.slnx --no-build
 ```
 
-HomePageTests exercises the MVC pipeline in memory with redirects disabled. It checks for HTTP 200, HTML, the shared page title and the preview text. No Docker, real TLS or browser is involved.
+HomePageTests checks the welcome page and sign-in link in memory. To run only that check without PostgreSQL, use `dotnet test StudentCourseRegistration.slnx --no-build --filter FullyQualifiedName~HomePageTests`.
+
+AuthenticationTests exercises the MVC pipeline and cookie handling in memory with redirects disabled and real PostgreSQL for Identity. The fixture uses the local Compose connection to create a uniquely named temporary database, applies the committed migration, creates test accounts with random passwords and drops that database after the suite.
 
 ## Local diagnostics
 
@@ -23,6 +27,10 @@ docker compose up -d --wait postgres
 docker compose ps
 docker compose exec -T postgres psql -U registration -d student_registration -c 'SELECT current_database(), current_user, version();'
 dotnet run --project src/StudentCourseRegistration.Web --no-build -- --check-db
+dotnet ef database update --project src/StudentCourseRegistration.Web --no-build
+dotnet ef migrations has-pending-model-changes --project src/StudentCourseRegistration.Web --no-build
+.\scripts\Initialize-DemoAccounts.ps1
+.\scripts\Initialize-DemoAccounts.ps1
 dotnet run --project src/StudentCourseRegistration.Web --no-build --launch-profile https
 ```
 
@@ -34,15 +42,26 @@ $base = 'https://localhost:7183'
 $page = Invoke-WebRequest "$base/" -UseBasicParsing
 $page.StatusCode
 $page.Content.Contains('Development preview')
-[regex]::Matches($page.Content, '(?:href|src)="([^"]+)"') | ForEach-Object {
-    $path = $_.Groups[1].Value
-    if ($path -notmatch '^/[^/]') { throw "Unexpected asset path $path" }
+[regex]::Matches($page.Content, '(?:href|src)="(/[^"]+\.(?:css|js|svg)(?:\?[^"]*)?)"') |
+    ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique | ForEach-Object {
+    $path = $_
     $asset = Invoke-WebRequest "$base$path" -UseBasicParsing
     "$($asset.StatusCode) $path"
 }
 ```
 
-Open https://localhost:7183/ and check the heading, illustration, preview message and local date. Stop Kestrel with Ctrl+C. The database check should report student_registration and exit without opening a web port.
+Open [the sign-in page](https://localhost:7183/Account/Login) at desktop and narrow widths. From a private window, visit `/StudentDashboard` and `/AdministratorDashboard` while signed out and confirm both prompt for sign-in. Then sign in from the shared login page as `student1` and check the Student dashboard. Visit `/AdministratorDashboard` directly and confirm Access denied. Sign out and revisit the Student dashboard to confirm the login prompt. Repeat as `admin` and confirm access to the Administrator dashboard and denial from the Student dashboard. Try an incorrect password and confirm the generic sign-in error. Use the local password file described in the [setup guide](../README.md).
+
+Stop Kestrel with Ctrl+C. The database diagnostic should report `student_registration` and exit without opening a web port.
+
+## M2 evidence - December 10, 2026
+
+- The audited restore and Debug solution build succeeded with zero warnings or errors. Verification used SDK 10.0.405 with ASP.NET Core 10.0.16. NuGet reported no vulnerable packages for either project. The previous Newtonsoft.Json timestamp revocation status remains outstanding.
+- The database diagnostic connected to local PostgreSQL 16.16. EF applied `20261210161803_InitialIdentity`, reported no pending model changes and left seven Identity tables plus migration history in the development schema. The initial migration's preflight history query logged the absent history table before EF created it and applied the migration.
+- Two Development seed runs succeeded. PostgreSQL showed four Student memberships, one Administrator membership and five users with password hashes. Production rejected the seed command.
+- All 16 automated cases passed, including the original smoke test and 15 Identity cases. They exercised both roles, secure cookies, invalid and blank credentials, both anonymous challenges, both cross-role denials, local and external return URLs, logout, and missing antiforgery tokens on login and logout. No temporary test databases remained.
+- Live Kestrel returned HTTP 307 to trusted HTTPS. All five demo accounts completed login, reached their role dashboard, received HTTP 403 from the other role's access-denied page, and were challenged again after logout. The five distinct linked static assets returned HTTP 200. The login page retained its visual styling at desktop size and at 375 CSS pixels without horizontal overflow.
+- Git ignored both local credential files. A scan of Git candidates found zero matches for the configured database and demo passwords. The four unrelated Docker containers retained their IDs and stopped states.
 
 ## Evidence from December 9, 2026
 
@@ -83,3 +102,21 @@ dotnet nuget verify "$HOME\.nuget\packages\newtonsoft.json\13.0.4\newtonsoft.jso
 - EF Core database connectivity passed with a 17 ms query.
 - Both .NET projects built successfully in 2.7 seconds.
 - Automated tests passed: 1 of 1, no failures or skips.
+
+## Independent M2 owner verification - December 10, 2026
+
+- Student and administrator login verified through local HTTPS.
+- Invalid credentials produced an appropriate generic error message.
+- Student access to AdministratorDashboard was denied.
+- Administrator access to StudentDashboard was denied.
+- Visiting StudentDashboard after signing out redirected to login.
+- Landing page, login page, both dashboards and access-denied pages were visually reviewed.
+- Authentication source code and PostgreSQL test database isolation were reviewed.
+- Both projects built successfully.
+- Automated tests passed: 16 of 16, no failures or skips.
+- Automated test duration: 6.0 seconds.
+- All five development accounts remained present after testing.
+- No temporary registration test databases remained.
+- Both local credential files were confirmed excluded from Git.
+- M2 was reviewed and accepted by the owner.
+- The previously documented NuGet certificate revocation warning remains deferred.
