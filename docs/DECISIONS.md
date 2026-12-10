@@ -6,3 +6,12 @@
 - Use MVC with Razor and local assets for offline use. Keep the database diagnostic separate so HTTP tests can run without a database. Defer Identity, migrations, GitHub setup and CI to later work.
 - EF Core, Relational, Design and the local CLI use 10.0.16. [Npgsql provider 10.0.4](https://www.nuget.org/packages/Npgsql.EntityFrameworkCore.PostgreSQL/10.0.4) allows EF 10.0.15 up to but excluding 11. Its minimum created a 10.0.15 versus 10.0.16 Relational assembly conflict in tests because Design is private. Referencing Relational directly propagates the selected version to both projects.
 - MVC Testing matches the installed ASP.NET Core 10.0.15 runtime. Use the compatible cached Test SDK 18.8.1 and Visual Studio adapter 3.1.5 with xUnit 2.9.3. Bootstrap 5.3.3 CSS comes from the SDK template. No Bootstrap JavaScript components are needed.
+
+## Infrastructure update - December 10, 2026
+
+- Updated Docker Desktop to 4.102.0, Docker Engine to 29.10.1 and Docker Compose to 5.8.1.
+- Upgraded PostgreSQL from 16.15 to 16.16 before introducing Identity tables or student data.
+- Retained the existing database volume, credentials, network configuration and port binding.
+- Preserved all unrelated project containers, images and volumes.
+- The PostgreSQL patch recommendation from M1 is resolved.
+- The NuGet certificate revocation verification warning remains outstanding.

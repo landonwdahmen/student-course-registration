@@ -71,3 +71,15 @@ dotnet nuget verify "$HOME\.nuget\packages\newtonsoft.json\13.0.4\newtonsoft.jso
 - Git exclusions and staging candidates were reviewed.
 - M1 source files were reviewed and the owner accepted M1.
 - PostgreSQL patch and NuGet revocation verification remain outstanding.
+
+## Infrastructure regression testing - December 10, 2026
+
+- Docker Desktop post-update regression checks passed.
+- Confirmed zero application tables before the PostgreSQL upgrade.
+- PostgreSQL 16.16 container started successfully and reported healthy.
+- SELECT version() confirmed PostgreSQL 16.16.
+- Existing database volume remained present.
+- All four unrelated project containers retained their original IDs.
+- EF Core database connectivity passed with a 17 ms query.
+- Both .NET projects built successfully in 2.7 seconds.
+- Automated tests passed: 1 of 1, no failures or skips.

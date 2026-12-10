@@ -1,7 +1,7 @@
 name: student-registration
 services:
   postgres:
-    image: postgres:16.15
+    image: postgres:16.16
     container_name: student-registration-postgres
     environment:
       POSTGRES_DB: student_registration
