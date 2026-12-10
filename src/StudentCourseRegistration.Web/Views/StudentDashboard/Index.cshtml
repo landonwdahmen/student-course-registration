@@ -1,8 +1,11 @@
 @{
     ViewData["Title"] = "Student dashboard";
 }
-<section class="dashboard-panel">
-    <p class="eyebrow">Student portal</p>
+<section class="academic-panel">
     <h1>Student dashboard</h1>
-    <p class="description">Course browsing and registration will be available in later milestones.</p>
+    <div class="catalog-detail">
+        <h2>Course catalog</h2>
+        <p>Browse courses by semester and review credits, descriptions and prerequisites.</p>
+        <a class="btn btn-forest" asp-controller="CourseCatalog" asp-action="Index">Browse courses</a>
+    </div>
 </section>

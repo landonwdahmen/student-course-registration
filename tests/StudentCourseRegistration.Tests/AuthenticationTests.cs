@@ -3,7 +3,8 @@ using System.Text.RegularExpressions;
 
 namespace StudentCourseRegistration.Tests;
 
-public class AuthenticationTests(PostgresAuthFixture fixture) : IClassFixture<PostgresAuthFixture>
+[Collection(PostgresCollection.Name)]
+public class AuthenticationTests(PostgresAuthFixture fixture)
 {
     private const string Login = "/Account/Login";
     private const string Logout = "/Account/Logout";
@@ -145,7 +146,7 @@ public class AuthenticationTests(PostgresAuthFixture fixture) : IClassFixture<Po
         Assert.Equal(HttpStatusCode.OK, dashboard.StatusCode);
     }
 
-    private static async Task<HttpResponseMessage> SignInAsync(
+    internal static async Task<HttpResponseMessage> SignInAsync(
         HttpClient client, string username, string password, string? returnUrl = null)
     {
         var token = await GetAntiforgeryTokenAsync(client, Login);

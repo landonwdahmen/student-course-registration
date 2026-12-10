@@ -1,0 +1,46 @@
+@model CatalogDetailsViewModel
+@{
+    var details = Model.Details;
+    ViewData["Title"] = details.Course.Name;
+}
+<section class="academic-panel">
+    <a class="catalog-back" asp-action="Index" asp-route-search="@Model.Query.Search"
+       asp-route-semesterId="@Model.Query.SemesterId" asp-route-sort="@Model.Query.Sort">Back to course catalog</a>
+    <p class="catalog-course-number">@details.Course.Number</p>
+    <h1>@details.Course.Name</h1>
+    <div class="catalog-detail">
+        <p>@details.Description</p>
+        <dl>
+            <div>
+                <dt>Semester</dt>
+                <dd>@details.Semester.Label</dd>
+            </div>
+            <div>
+                <dt>Term dates</dt>
+                <dd>@details.StartsOn.ToString("MMM d, yyyy") – @details.EndsOn.ToString("MMM d, yyyy")</dd>
+            </div>
+            <div>
+                <dt>Credits</dt>
+                <dd>@details.Course.Credits</dd>
+            </div>
+            <div>
+                <dt>Prerequisites</dt>
+                <dd>
+                    @if (details.Course.Prerequisites.Count == 0)
+                    {
+                        <span class="catalog-muted">None</span>
+                    }
+                    else
+                    {
+                        <ul class="catalog-prerequisites">
+                            @foreach (var prerequisite in details.Course.Prerequisites)
+                            {
+                                <li><strong>@prerequisite.Number</strong> @prerequisite.Name</li>
+                            }
+                        </ul>
+                    }
+                </dd>
+            </div>
+        </dl>
+    </div>
+</section>

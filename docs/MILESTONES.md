@@ -5,7 +5,7 @@
 | M0 | Complete | Requirements and architecture planned. |
 | M1 | Complete | Foundation checks below and owner approval. |
 | M2 | Complete | Authentication and role authorization verified. |
-| M3 | Planned | Database design and semester catalog support search, sorting and prerequisite definitions. |
+| M3 | Complete | Database design and semester catalog support search, sorting and prerequisite definitions. |
 | M4 | Planned | Server checks completions and accepts or rejects registration requests with feedback. |
 | M5 | Planned | Students manage registrations and administrators review and decide requests. |
 | M6 | Planned | All 16 requirements verified, security reviewed and Version 1.0 ready for release. |
@@ -20,3 +20,7 @@ See [verification evidence](TESTING.md). Both projects must restore and build, t
 ## M2 review gate
 
 Review R01 and R13 against the [M2 verification evidence](TESTING.md#m2-evidence---december-10-2026). The development database has the Identity migration and five fictional accounts. Owner approved M2 on December 10, 2026.
+
+## M3 review gate
+
+Review R03 through R06 against the [M3 verification evidence](TESTING.md#m3-evidence---december-10-2026). The additive migration and repeatable seed have been verified on the existing development database. Review the student catalog at desktop and narrow widths. Owner approved M3 on December 10, 2026.

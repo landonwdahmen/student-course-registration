@@ -1,6 +1,6 @@
 # Student Course Registration
 
-A traditional ASP.NET Core MVC application for student registration and administrator review. M2 provides shared sign-in, sign-out and role-protected dashboards backed by ASP.NET Core Identity and PostgreSQL. See the [requirement status](docs/REQUIREMENTS.md).
+A traditional ASP.NET Core MVC application for student registration and administrator review. The current application provides shared sign-in, role-protected dashboards and a student course catalog backed by ASP.NET Core Identity and PostgreSQL. See the [requirement status](docs/REQUIREMENTS.md).
 
 ## Local setup in PowerShell
 
@@ -36,8 +36,8 @@ dotnet test StudentCourseRegistration.slnx --no-build
 dotnet run --project src/StudentCourseRegistration.Web --no-build --launch-profile https
 ```
 
-The development seed script generates a different password for each fictional account and stores it in the ignored `.local/demo-accounts.json` file. Open it locally with `notepad.exe .\.local\demo-accounts.json` and use the value for `student1`, `student2`, `student3`, `student4` or `admin`. For custom passwords on a fresh database, privately create the same JSON file with those five keys and your chosen Identity-compliant values before seeding. Keep the file with the database volume. Rerunning the script verifies existing passwords and completes role setup. Keep the file private and avoid printing it. The full suite creates and cleans up its own temporary database.
+On a fresh setup, the development seed script generates a different password for each fictional account and stores it in the ignored `.local/demo-accounts.json` file. Open it locally with `notepad.exe .\.local\demo-accounts.json` and use the value for `student1`, `student2`, `student3`, `student4` or `admin`. For custom passwords on a fresh database, privately create the same JSON file with those five keys and your chosen Identity-compliant values before seeding. Keep the file with the database volume. Rerunning the script verifies existing passwords, fills in missing role memberships and seeds missing academic records. Keep the file private and avoid printing it. The full suite creates and cleans up its own temporary database.
 
-Open [the sign-in page](https://localhost:7183/Account/Login). Stop the app with Ctrl+C. To pause this database while keeping its data, run `docker compose stop postgres`. Close the dedicated shell to discard its environment variables.
+Open [the sign-in page](https://localhost:7183/Account/Login). Sign in as a student and select **Course catalog** to browse available semesters and open course details. Stop the app with Ctrl+C. To pause this database while keeping its data, run `docker compose stop postgres`. Close the dedicated shell to discard its environment variables.
 
 For more detail see [testing](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [milestones](docs/MILESTONES.md), [learning notes](docs/LEARNING.md) and [demo plan](docs/DEMO.md).

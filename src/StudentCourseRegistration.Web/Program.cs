@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudentCourseRegistration.Web.Data;
 using StudentCourseRegistration.Web.Models;
+using StudentCourseRegistration.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 builder.Services.AddAuthorization();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ICourseCatalog, CourseCatalog>();
 
 var app = builder.Build();
 
@@ -39,12 +42,12 @@ if (args.Contains("--seed-demo"))
 {
     if (!app.Environment.IsDevelopment())
     {
-        throw new InvalidOperationException("Demo accounts can only be seeded in Development.");
+        throw new InvalidOperationException("Demo data can only be seeded in Development.");
     }
 
     await using var scope = app.Services.CreateAsyncScope();
     await DemoAccountSeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
-    Console.WriteLine("Development demo accounts and roles are ready.");
+    Console.WriteLine("Development demo accounts, roles and academic records are ready.");
     return;
 }
 

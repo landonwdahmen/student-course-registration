@@ -1,4 +1,4 @@
-# Run after applying the Identity migration, in the shell configured by Set-LocalDatabase.ps1.
+# Run after applying the database migrations, in the shell configured by Set-LocalDatabase.ps1.
 $ErrorActionPreference = 'Stop'
 if (-not $env:ConnectionStrings__Registration) {
     throw 'Run Set-LocalDatabase.ps1 first.'

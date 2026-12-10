@@ -2,6 +2,8 @@ using System.Security.Cryptography;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -9,6 +11,12 @@ using StudentCourseRegistration.Web.Data;
 using StudentCourseRegistration.Web.Models;
 
 namespace StudentCourseRegistration.Tests;
+
+[CollectionDefinition(Name)]
+public class PostgresCollection : ICollectionFixture<PostgresAuthFixture>
+{
+    public const string Name = "PostgreSQL integration";
+}
 
 public sealed class PostgresAuthFixture : IAsyncLifetime
 {
@@ -22,6 +30,8 @@ public sealed class PostgresAuthFixture : IAsyncLifetime
     public const string Administrator = "test-administrator";
     public string StudentPassword { get; } = GeneratePassword();
     public string AdministratorPassword { get; } = GeneratePassword();
+    private readonly Dictionary<string, string?> _demoPasswords = new[] { "student1", "student2", "student3", "student4", "admin" }
+        .ToDictionary(name => $"DemoPasswords:{name}", _ => (string?)GeneratePassword());
 
     public async Task InitializeAsync()
     {
@@ -47,16 +57,23 @@ public sealed class PostgresAuthFixture : IAsyncLifetime
             {
                 ["ConnectionStrings:Registration"] = testConnection
             });
-        }));
+        }).ConfigureServices(services => services.AddSingleton<TimeProvider, CatalogClock>()));
 
-        await using var scope = _testApp.Services.CreateAsyncScope();
+        await using var scope = CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        await db.Database.MigrateAsync();
+        await db.GetService<IMigrator>().MigrateAsync("20261210161803_InitialIdentity");
 
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         await AddUserAsync(Student, StudentPassword, RoleNames.Student);
         await AddUserAsync(Administrator, AdministratorPassword, RoleNames.Administrator);
+        var beforeUpgrade = await db.Users.AsNoTracking().OrderBy(u => u.Id)
+            .Select(u => new { u.Id, u.PasswordHash }).ToListAsync();
+        await db.Database.MigrateAsync();
+        var afterUpgrade = await db.Users.AsNoTracking().OrderBy(u => u.Id)
+            .Select(u => new { u.Id, u.PasswordHash }).ToListAsync();
+        Assert.True(beforeUpgrade.SequenceEqual(afterUpgrade), "Migration must preserve the existing Identity rows.");
+        await SeedDemoAsync();
 
         async Task AddUserAsync(string username, string password, string role)
         {
@@ -65,6 +82,15 @@ public sealed class PostgresAuthFixture : IAsyncLifetime
             Assert.True((await userManager.CreateAsync(user, password)).Succeeded, $"Create test user {username}.");
             Assert.True((await userManager.AddToRoleAsync(user, role)).Succeeded, $"Assign test role {role}.");
         }
+    }
+
+    public AsyncServiceScope CreateScope() => _testApp!.Services.CreateAsyncScope();
+
+    public async Task SeedDemoAsync()
+    {
+        await using var scope = CreateScope();
+        await DemoAccountSeeder.SeedAsync(scope.ServiceProvider,
+            new ConfigurationBuilder().AddInMemoryCollection(_demoPasswords).Build());
     }
 
     public HttpClient CreateClient() => _testApp!.CreateClient(new WebApplicationFactoryClientOptions
@@ -97,4 +123,9 @@ public sealed class PostgresAuthFixture : IAsyncLifetime
     }
 
     private static string GeneratePassword() => "Aa1!" + Convert.ToBase64String(RandomNumberGenerator.GetBytes(24));
+
+    private sealed class CatalogClock : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(2026, 12, 10, 12, 0, 0, TimeSpan.Zero);
+    }
 }

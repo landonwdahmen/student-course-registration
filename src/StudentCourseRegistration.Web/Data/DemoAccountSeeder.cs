@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using StudentCourseRegistration.Web.Models;
 
 namespace StudentCourseRegistration.Web.Data;
@@ -28,6 +29,9 @@ internal static class DemoAccountSeeder
         var users = services.GetRequiredService<UserManager<ApplicationUser>>();
         var db = services.GetRequiredService<ApplicationDbContext>();
         await using var transaction = await db.Database.BeginTransactionAsync();
+        // Serialize this development command so concurrent reruns can safely see the first run's inserts.
+        await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(281469193)");
+        var studentUserIds = new Dictionary<string, string>();
 
         foreach (var role in new[] { RoleNames.Student, RoleNames.Administrator })
         {
@@ -45,7 +49,8 @@ internal static class DemoAccountSeeder
                 user = new ApplicationUser { UserName = userName };
                 EnsureSucceeded(await users.CreateAsync(user, passwords[userName]!), $"create account '{userName}'");
             }
-            else if (!await users.CheckPasswordAsync(user, passwords[userName]!))
+            else if (user.PasswordHash is null ||
+                users.PasswordHasher.VerifyHashedPassword(user, user.PasswordHash, passwords[userName]!) == PasswordVerificationResult.Failed)
             {
                 throw new InvalidOperationException($"The configured password does not match existing demo account '{userName}'.");
             }
@@ -54,8 +59,12 @@ internal static class DemoAccountSeeder
             {
                 EnsureSucceeded(await users.AddToRoleAsync(user, role), $"assign role '{role}' to '{userName}'");
             }
+
+            if (role == RoleNames.Student)
+                studentUserIds.Add(userName, user.Id);
         }
 
+        await DemoAcademicSeeder.SeedAsync(db, studentUserIds);
         await transaction.CommitAsync();
     }
 

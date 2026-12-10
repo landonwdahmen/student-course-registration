@@ -79,6 +79,60 @@ footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; col
 .form-error { color: #922c2c; }
 .form-error ul { padding-left: 1.25rem; }
 .validation-summary-valid { display: none; }
+
+.student-portal header { padding-block: .8rem; }
+.student-portal footer { padding-block: 1rem; }
+.student-portal main { padding-block: 2rem 3rem; }
+.academic-panel h1 { font-size: clamp(2rem, 4.5vw, 3.45rem); margin-bottom: 1.5rem; }
+.academic-panel h2 { font: 1.45rem Georgia, serif; }
+.catalog-filters, .catalog-detail, .catalog-empty {
+    padding: 1rem;
+    border: 1px solid #dcded5;
+    border-radius: .45rem;
+    background: #fffef9;
+}
+.catalog-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr) auto;
+    gap: .85rem;
+    align-items: end;
+    margin-bottom: 1.75rem;
+}
+.catalog-filters .form-label { font-size: .9rem; font-weight: 650; margin-bottom: .3rem; }
+.catalog-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.catalog-term { margin-top: 1.5rem; }
+.catalog-term h2 { border-left: 3px solid #c68129; padding-left: .65rem; }
+.catalog-table { width: 100%; background: #fffef9; }
+.catalog-table th, .catalog-table td {
+    padding: .62rem .75rem;
+    border-bottom: 1px solid #dcded5;
+    text-align: left;
+    vertical-align: top;
+}
+.catalog-table thead { background: #e9eee6; font-size: .9rem; }
+.catalog-table tbody tr:nth-child(even) { background: #f4f5ef; }
+.academic-panel a:not(.btn) { color: #133e39; text-underline-offset: .18em; }
+.academic-panel :is(a, select, input):focus-visible { outline: 2px solid #9b5d15; outline-offset: 3px; }
+.catalog-prerequisites { list-style: none; padding: 0; margin: 0; }
+.catalog-muted, .catalog-course-number { color: #49625d; }
+.catalog-course-number { font-weight: 700; margin: 1.25rem 0 .35rem; }
+.catalog-detail { max-width: 48rem; }
+.catalog-detail dl { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-bottom: 0; }
+.catalog-detail dd { margin-bottom: 0; }
+
+@media (max-width: 900px) {
+    .catalog-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+    .student-portal main { width: 100%; padding-block: 1.35rem 2rem; }
+    .catalog-filters { grid-template-columns: 1fr; }
+    .catalog-table th, .catalog-table td { padding: .5rem .3rem; font-size: .83rem; overflow-wrap: anywhere; }
+    .catalog-table { table-layout: fixed; }
+    .catalog-table thead th:nth-child(1) { width: 3.95rem; }
+    .catalog-table thead th:nth-child(3) { width: 3.5rem; }
+    .catalog-table thead th:nth-child(4) { width: 6rem; }
+}
+
 @media (max-width: 991px) {
     .welcome { max-width: 34rem; margin: auto; }
     .intro { margin-bottom: 2rem; }

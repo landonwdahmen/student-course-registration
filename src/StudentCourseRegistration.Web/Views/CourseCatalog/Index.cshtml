@@ -1,0 +1,91 @@
+@model CatalogViewModel
+@{
+    ViewData["Title"] = "Course catalog";
+    (string Value, string Label)[] sorts =
+    [
+        ("number-asc", "Course number (A–Z)"), ("number-desc", "Course number (Z–A)"),
+        ("name-asc", "Course name (A–Z)"), ("name-desc", "Course name (Z–A)"),
+        ("semester-asc", "Semester (earliest first)"), ("semester-desc", "Semester (latest first)")
+    ];
+}
+<section class="academic-panel">
+    <h1>Course catalog</h1>
+    <form class="catalog-filters" asp-action="Index" method="get" role="search" aria-label="Filter course catalog">
+        <div>
+            <label class="form-label" for="search">Course number or name</label>
+            <input class="form-control" type="search" id="search" name="search" maxlength="120" value="@Model.Query.Search" />
+        </div>
+        <div>
+            <label class="form-label" for="semester">Semester</label>
+            <select class="form-select" id="semester" name="semesterId">
+                <option value="">All semesters</option>
+                @foreach (var semester in Model.Semesters)
+                {
+                    <option value="@semester.Id" selected="@(Model.Query.SemesterId == semester.Id)">@semester.Label</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="sort">Sort by</label>
+            <select class="form-select" id="sort" name="sort">
+                @foreach (var (value, label) in sorts)
+                {
+                    <option value="@value" selected="@(Model.Query.Sort == value)">@label</option>
+                }
+            </select>
+        </div>
+        <div class="catalog-actions">
+            <button type="submit" class="btn btn-forest">Apply</button>
+            <a class="btn btn-outline-forest" asp-action="Index">Clear</a>
+        </div>
+    </form>
+
+    @if (Model.Groups.Count == 0)
+    {
+        <p class="catalog-empty">No available courses match your selections.</p>
+    }
+    @foreach (var group in Model.Groups)
+    {
+        <section class="catalog-term" aria-labelledby="semester-@group.Semester.Id">
+            <h2 id="semester-@group.Semester.Id">@group.Semester.Label</h2>
+            <table class="catalog-table" aria-labelledby="semester-@group.Semester.Id">
+                <thead>
+                    <tr>
+                        <th scope="col">Number</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Credits</th>
+                        <th scope="col">Prerequisites</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var course in group.Courses)
+                    {
+                        <tr>
+                            <th scope="row">@course.Number</th>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@course.OfferingId" asp-route-search="@Model.Query.Search"
+                                   asp-route-semesterId="@Model.Query.SemesterId" asp-route-sort="@Model.Query.Sort">@course.Name</a>
+                            </td>
+                            <td>@course.Credits</td>
+                            <td>
+                                @if (course.Prerequisites.Count == 0)
+                                {
+                                    <span class="catalog-muted">None</span>
+                                }
+                                else
+                                {
+                                    <ul class="catalog-prerequisites">
+                                        @foreach (var prerequisite in course.Prerequisites)
+                                        {
+                                            <li>@prerequisite.Number</li>
+                                        }
+                                    </ul>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+</section>

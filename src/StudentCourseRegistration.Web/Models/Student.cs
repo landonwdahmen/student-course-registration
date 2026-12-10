@@ -1,0 +1,9 @@
+namespace StudentCourseRegistration.Web.Models;
+
+public class Student
+{
+    public int Id { get; set; }
+    public required string ApplicationUserId { get; set; }
+    public ApplicationUser ApplicationUser { get; set; } = null!;
+    public ICollection<CourseCompletion> Completions { get; } = new List<CourseCompletion>();
+}

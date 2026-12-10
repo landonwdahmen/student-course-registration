@@ -17,7 +17,9 @@ dotnet test StudentCourseRegistration.slnx --no-build
 
 HomePageTests checks the welcome page and sign-in link in memory. To run only that check without PostgreSQL, use `dotnet test StudentCourseRegistration.slnx --no-build --filter FullyQualifiedName~HomePageTests`.
 
-AuthenticationTests exercises the MVC pipeline and cookie handling in memory with redirects disabled and real PostgreSQL for Identity. The fixture uses the local Compose connection to create a uniquely named temporary database, applies the committed migration, creates test accounts with random passwords and drops that database after the suite.
+AuthenticationTests exercises the MVC pipeline and cookie handling in memory with redirects disabled and real PostgreSQL for Identity. The shared PostgreSQL fixture creates a uniquely named temporary database using the local Compose connection. It applies the Identity migration, creates independent test accounts with random passwords, then applies the academic migration and runs the development seed with separate test passwords. It drops its temporary database after the suite.
+
+AcademicDatabaseTests checks the migration, database constraints, concurrent seed reruns and completion histories. CourseCatalogTests queries real PostgreSQL for grouping, search, filtering and all six sorts. It also checks the rendered MVC pages, query-state preservation and student role enforcement.
 
 ## Local diagnostics
 
@@ -53,6 +55,20 @@ $page.Content.Contains('Development preview')
 Open [the sign-in page](https://localhost:7183/Account/Login) at desktop and narrow widths. From a private window, visit `/StudentDashboard` and `/AdministratorDashboard` while signed out and confirm both prompt for sign-in. Then sign in from the shared login page as `student1` and check the Student dashboard. Visit `/AdministratorDashboard` directly and confirm Access denied. Sign out and revisit the Student dashboard to confirm the login prompt. Repeat as `admin` and confirm access to the Administrator dashboard and denial from the Student dashboard. Try an incorrect password and confirm the generic sign-in error. Use the local password file described in the [setup guide](../README.md).
 
 Stop Kestrel with Ctrl+C. The database diagnostic should report `student_registration` and exit without opening a web port.
+
+## M3 manual catalog check
+
+Sign in as `student1` and open **Course catalog** from the dashboard. Confirm Spring 2027 shows seven offerings and Fall 2027 shows six. Search for `soFTware`, select Fall 2027 and choose **Course name (Z–A)**. Apply the filters and confirm CSC 350 appears above CSC 410. Open CSC 410, confirm both prerequisites and use **Back to course catalog** to restore the filters. Clear the filters and choose **Semester (latest first)**. Confirm Fall 2027 appears above Spring 2027. Search for an absent course and check the empty result message. Repeat at 375 CSS pixels. Visit `/CourseCatalog` while signed out and while signed in as `admin` to confirm the login challenge and access denial.
+
+## M3 evidence - December 10, 2026
+
+- Solution restore and EF tool restore succeeded. Both projects built with zero warnings and zero errors. All 45 automated cases passed with zero skips, including all 16 existing cases and 29 new academic and catalog cases.
+- The existing PostgreSQL 16.16 service was healthy on loopback port 5435. The application diagnostic connected to `student_registration`. EF applied `20261210173736_AddAcademicCatalog` and reported no pending model changes. Both migrations were recorded.
+- Two Development seed runs produced identical totals of 4 profiles, 8 courses, 3 semesters, 18 offerings, 6 prerequisites and 9 completions. Existing user rows, password hashes, roles and memberships matched before and after. The suite left zero temporary registration test databases. Unrelated container IDs and states matched the initial check.
+- Trusted local HTTPS served the app, HTTP redirected with status 307 and all five linked assets returned status 200. All five demo accounts could sign in, reach the correct dashboard and sign out. The student was denied the administrator dashboard and the administrator was denied the catalog.
+- Chrome rendered 13 available listings across Spring and Fall 2027 at 1366, 375 and 320 CSS pixels without page overflow or wrapped column headings. Combined filtering and sorting returned CSC 350 followed by CSC 410. The detail page showed both prerequisites, and the back link restored the selections.
+- Git ignored the local credential files. No configured credentials appeared in changed or untracked Git candidates. The Git whitespace check passed.
+- The previously deferred NuGet timestamp revocation verification remains open.
 
 ## M2 evidence - December 10, 2026
 
@@ -119,4 +135,25 @@ dotnet nuget verify "$HOME\.nuget\packages\newtonsoft.json\13.0.4\newtonsoft.jso
 - No temporary registration test databases remained.
 - Both local credential files were confirmed excluded from Git.
 - M2 was reviewed and accepted by the owner.
+- The previously documented NuGet certificate revocation warning remains deferred.
+
+## Independent M3 owner verification - December 10, 2026
+
+- Student dashboard and course catalog navigation verified.
+- Course offerings displayed correctly by semester.
+- Course searching, semester filtering and sorting verified through manual browser testing.
+- Course details and prerequisite information displayed correctly.
+- Combined searching, filtering and sorting verified.
+- Administrator access to the student course catalog was denied.
+- Catalog, student dashboard and course details were visually reviewed.
+- Academic entity models, database relationships, constraints, seed data, catalog service, controller and test database isolation were reviewed.
+- Both projects built successfully.
+- Automated tests passed: 45 of 45, no failures or skips.
+- Automated test duration: 8.1 seconds.
+- Database record counts verified: 4 students, 8 courses, 3 semesters, 18 course offerings, 6 prerequisite relationships and 9 course completions.
+- All five existing Identity accounts remained present.
+- No temporary registration test databases remained.
+- Both local credential files were confirmed excluded from Git.
+- M3 was reviewed and accepted by the owner.
+- UTC-based course availability and indirect prerequisite cycle detection remain documented limitations.
 - The previously documented NuGet certificate revocation warning remains deferred.

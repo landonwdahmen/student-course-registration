@@ -21,3 +21,11 @@
 - Pin Microsoft.AspNetCore.Identity.EntityFrameworkCore to 10.0.16. It matches EF Core Relational 10.0.16 and resolves Identity Core and Stores at 10.0.16. The selected Identity package includes the fix for [CVE-2026-136581](https://github.com/advisories/GHSA-47j5-f64q-w7xc), which concerns passkey processing. M2 exposes username/password authentication.
 - Apply the Identity migration explicitly and run demo seeding as a separate Development command. Keep generated demo passwords in ignored local configuration and use a transaction for role and user setup. Existing demo passwords are verified on repeat runs.
 - Give the integration suite a fresh PostgreSQL database for every run. The fixture removes only the temporary database it created and does not run migrations against the development database.
+
+## M3 decisions
+
+- Keep course descriptions and prerequisite definitions on reusable course records. Use offerings for term-specific catalog entries and completions for course-level student history.
+- Treat a semester with offerings as available through its end date, using the current UTC date. Dates in the fictional dataset make Fall 2026 historical as of December 10, 2026.
+- Sort semester groups by start date, with semester ID as the tie-breaker. Number and name sorts keep semesters in chronological order. Semester sorts use ascending course number inside each group. Name ties use ascending course number. Text order follows the PostgreSQL database collation.
+- Use PostgreSQL `ILIKE` for literal, case-insensitive substring matches and escape pattern characters. Cap searches at 120 characters and fall back to all available semesters and ascending course number when those selections are invalid.
+- Keep the existing explicit Development seed command. A transaction-scoped PostgreSQL lock serializes reruns, and the seed inserts missing rows while preserving existing values.
