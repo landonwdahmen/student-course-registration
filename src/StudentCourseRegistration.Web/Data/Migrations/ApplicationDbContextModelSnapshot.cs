@@ -315,6 +315,54 @@ namespace StudentCourseRegistration.Web.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("StudentCourseRegistration.Web.Models.Registration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseOfferingId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("DecidedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DecidedByUserId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("RequestedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("integer");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseOfferingId");
+
+                    b.HasIndex("DecidedByUserId");
+
+                    b.HasIndex("StudentId", "CourseOfferingId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Registrations_StudentId_CourseOfferingId");
+
+                    b.ToTable("Registrations", t =>
+                        {
+                            t.HasCheckConstraint("CK_Registrations_Status", "\"Status\" BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("StudentCourseRegistration.Web.Models.Semester", b =>
                 {
                     b.Property<int>("Id")
@@ -476,6 +524,32 @@ namespace StudentCourseRegistration.Web.Data.Migrations
                     b.Navigation("PrerequisiteCourse");
                 });
 
+            modelBuilder.Entity("StudentCourseRegistration.Web.Models.Registration", b =>
+                {
+                    b.HasOne("StudentCourseRegistration.Web.Models.CourseOffering", "CourseOffering")
+                        .WithMany("Registrations")
+                        .HasForeignKey("CourseOfferingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StudentCourseRegistration.Web.Models.ApplicationUser", "DecidedByUser")
+                        .WithMany()
+                        .HasForeignKey("DecidedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("StudentCourseRegistration.Web.Models.Student", "Student")
+                        .WithMany("Registrations")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CourseOffering");
+
+                    b.Navigation("DecidedByUser");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("StudentCourseRegistration.Web.Models.Student", b =>
                 {
                     b.HasOne("StudentCourseRegistration.Web.Models.ApplicationUser", "ApplicationUser")
@@ -499,6 +573,11 @@ namespace StudentCourseRegistration.Web.Data.Migrations
                     b.Navigation("Prerequisites");
                 });
 
+            modelBuilder.Entity("StudentCourseRegistration.Web.Models.CourseOffering", b =>
+                {
+                    b.Navigation("Registrations");
+                });
+
             modelBuilder.Entity("StudentCourseRegistration.Web.Models.Semester", b =>
                 {
                     b.Navigation("Offerings");
@@ -507,6 +586,8 @@ namespace StudentCourseRegistration.Web.Data.Migrations
             modelBuilder.Entity("StudentCourseRegistration.Web.Models.Student", b =>
                 {
                     b.Navigation("Completions");
+
+                    b.Navigation("Registrations");
                 });
 #pragma warning restore 612, 618
         }

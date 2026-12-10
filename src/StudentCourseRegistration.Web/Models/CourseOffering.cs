@@ -7,4 +7,5 @@ public class CourseOffering
     public Course Course { get; set; } = null!;
     public int SemesterId { get; set; }
     public Semester Semester { get; set; } = null!;
+    public ICollection<Registration> Registrations { get; } = new List<Registration>();
 }

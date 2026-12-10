@@ -1,6 +1,6 @@
 # Database
 
-The local app uses PostgreSQL on 127.0.0.1:5435 with database `student_registration`. The `20261210161803_InitialIdentity` migration creates the seven Identity tables. The additive `20261210173736_AddAcademicCatalog` migration creates the six academic tables. EF Core records both in `__EFMigrationsHistory`. The diagnostic reads `current_database()` without modifying schema or data.
+The local app uses PostgreSQL on 127.0.0.1:5435 with database `student_registration`. The `20261210161803_InitialIdentity` migration creates the seven Identity tables. The additive `20261210173736_AddAcademicCatalog` migration creates the six academic tables. The additive `20261210183500_AddRegistrations` migration creates the registration table and its indexes. EF Core records each in `__EFMigrationsHistory`. The diagnostic reads `current_database()` without modifying schema or data.
 
 ## Academic relationships
 
@@ -12,15 +12,14 @@ The local app uses PostgreSQL on 127.0.0.1:5435 with database `student_registrat
 | CourseOffering | Integer primary key. Required course and semester foreign keys with a unique course/semester pair. One course can be offered in multiple terms. |
 | CoursePrerequisite | Two required foreign keys to Course. The pair is the primary key, and a check constraint rejects a direct self-reference. |
 | CourseCompletion | Required student and course foreign keys form the primary key. The required completion date uses PostgreSQL `date`. |
+| Registration | Integer identity primary key. Required Student and CourseOffering foreign keys, with a unique index on the pair. Required status and UTC request timestamp. Nullable UTC decision timestamp and nullable deciding Identity user foreign key. |
 
-Academic foreign keys use restricted deletes to protect related records, including the student profile when deleting an Identity user. Unique and composite keys cover lookups by their leading column. Separate foreign-key indexes cover semester offerings, prerequisite-course lookups and course completions by course. Multi-course prerequisite cycle detection and prerequisite enforcement are outside M3.
+Academic foreign keys use restricted deletes to protect related records, including the student profile when deleting an Identity user. Unique and composite keys cover lookups by their leading column. Separate foreign-key indexes cover semester offerings, prerequisite-course lookups and course completions by course. Multi-course prerequisite cycle detection remains outside the current scope.
+
+Registration foreign keys use restricted deletes. Separate indexes cover offering and deciding-user lookups. The status check allows Pending (1), Approved (2), Denied (3), Withdrawn (4) and Dropped (5). PostgreSQL stores both timestamps as `timestamp with time zone`. EF Core uses the PostgreSQL `xmin` system column as an optimistic concurrency token so a stale future update fails.
 
 ## Development records
 
 The explicit Development command in the [setup guide](../README.md) seeds missing rows in one transaction. It verifies existing demo passwords without rewriting their hashes. Seed identity is based on account, course number, term/year and relationship keys. Repeat runs preserve existing records and fill in missing demo rows.
 
-A complete seed contains four student profiles, eight courses, three semesters, 18 offerings, six prerequisites and nine completions. Fall 2026 has five historical offerings. Spring 2027 has seven and Fall 2027 has six. Completions are course-level history and can predate the offering records in the demo database.
-
-## Later design proposal
-
-A future Registration entity would link a Student to a CourseOffering. Review allowed state transitions and reapplication rules before introducing registration requests. See the [milestones](MILESTONES.md).
+A complete seed contains four student profiles, eight courses, three semesters, 18 offerings, six prerequisites and nine completions. Fall 2026 has five historical offerings. Spring 2027 has seven and Fall 2027 has six. Completions are course-level history and can predate the offering records in the demo database. The seed leaves registration creation to student submissions.

@@ -29,3 +29,9 @@
 - Sort semester groups by start date, with semester ID as the tie-breaker. Number and name sorts keep semesters in chronological order. Semester sorts use ascending course number inside each group. Name ties use ascending course number. Text order follows the PostgreSQL database collation.
 - Use PostgreSQL `ILIKE` for literal, case-insensitive substring matches and escape pattern characters. Cap searches at 120 characters and fall back to all available semesters and ascending course number when those selections are invalid.
 - Keep the existing explicit Development seed command. A transaction-scoped PostgreSQL lock serializes reruns, and the seed inserts missing rows while preserving existing values.
+
+## M4 decisions
+
+- Use the catalog's semester end-date policy for submission. Compare that date and completion dates to the UTC date from TimeProvider. Every directly listed prerequisite requires its own eligible completion record. Existing registrations and courses selected in the same batch leave completion history unchanged.
+- Accept up to 20 submitted IDs and process each distinct offering once in submission order. Return early for empty, oversized or malformed forms. Allow selection of courses with missing prerequisites so a mixed submission can show which specific courses succeeded and which prerequisites are missing.
+- Keep one row per student and offering for the lifetime of the registration. Persist eligible requests independently as Pending, catch only the named student/offering unique-index violation, and let unrelated database failures surface. Later resubmission can revalidate and update the existing row when those transitions are defined. PostgreSQL `xmin` protects future state changes from stale writes.

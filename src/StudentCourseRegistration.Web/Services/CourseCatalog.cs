@@ -52,7 +52,8 @@ public class CourseCatalog(ApplicationDbContext db, TimeProvider clock) : ICours
             Semester = new CatalogSemester(o.SemesterId, o.Semester.Term, o.Semester.Year),
             Course = new CatalogCourse(o.Id, o.Course.Number, o.Course.Name, o.Course.Credits,
                 o.Course.Prerequisites.OrderBy(p => p.PrerequisiteCourse.Number)
-                    .Select(p => new CatalogPrerequisite(p.PrerequisiteCourse.Number, p.PrerequisiteCourse.Name)).ToList())
+                    .Select(p => new CatalogPrerequisite(p.PrerequisiteCourseId,
+                        p.PrerequisiteCourse.Number, p.PrerequisiteCourse.Name)).ToList())
         }).ToListAsync(cancellationToken);
 
         var groups = rows.GroupBy(r => r.Semester)
@@ -68,7 +69,8 @@ public class CourseCatalog(ApplicationDbContext db, TimeProvider clock) : ICours
             .Select(o => new CatalogDetails(
                 new CatalogCourse(o.Id, o.Course.Number, o.Course.Name, o.Course.Credits,
                     o.Course.Prerequisites.OrderBy(p => p.PrerequisiteCourse.Number)
-                        .Select(p => new CatalogPrerequisite(p.PrerequisiteCourse.Number, p.PrerequisiteCourse.Name)).ToList()),
+                        .Select(p => new CatalogPrerequisite(p.PrerequisiteCourseId,
+                            p.PrerequisiteCourse.Number, p.PrerequisiteCourse.Name)).ToList()),
                 o.Course.Description, new CatalogSemester(o.SemesterId, o.Semester.Term, o.Semester.Year),
                 o.Semester.StartsOn, o.Semester.EndsOn))
             .SingleOrDefaultAsync(cancellationToken);
@@ -77,6 +79,6 @@ public class CourseCatalog(ApplicationDbContext db, TimeProvider clock) : ICours
     private IQueryable<CourseOffering> AvailableOfferings()
     {
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-        return db.CourseOfferings.AsNoTracking().Where(o => o.Semester.EndsOn >= today);
+        return db.CourseOfferings.AsNoTracking().AvailableOn(today);
     }
 }

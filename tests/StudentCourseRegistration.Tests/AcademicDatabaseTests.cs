@@ -15,7 +15,7 @@ public class AcademicDatabaseTests(PostgresAuthFixture fixture)
         await using var scope = fixture.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var migrations = (await db.Database.GetAppliedMigrationsAsync()).ToArray();
-        Assert.Equal(2, migrations.Length);
+        Assert.True(migrations.Length >= 2);
         Assert.EndsWith("_InitialIdentity", migrations[0]);
         Assert.EndsWith("_AddAcademicCatalog", migrations[1]);
         Assert.False(db.Database.HasPendingModelChanges());

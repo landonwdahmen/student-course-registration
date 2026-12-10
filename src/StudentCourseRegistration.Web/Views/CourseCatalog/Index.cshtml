@@ -10,6 +10,25 @@
 }
 <section class="academic-panel">
     <h1>Course catalog</h1>
+    @if (ViewData["RegistrationFeedback"] is RegistrationSubmission feedback)
+    {
+        <section class="registration-feedback" aria-labelledby="registration-results" role="status">
+            <h2 id="registration-results">Registration results</h2>
+            @if (feedback.Error is not null)
+            {
+                <p class="registration-error mb-0">@feedback.Error</p>
+            }
+            else
+            {
+                <ul class="mb-0">
+                    @foreach (var outcome in feedback.Outcomes)
+                    {
+                        <li class="@(outcome.Succeeded ? null : "registration-error")">@outcome.Message</li>
+                    }
+                </ul>
+            }
+        </section>
+    }
     <form class="catalog-filters" asp-action="Index" method="get" role="search" aria-label="Filter course catalog">
         <div>
             <label class="form-label" for="search">Course number or name</label>
@@ -44,48 +63,88 @@
     {
         <p class="catalog-empty">No available courses match your selections.</p>
     }
-    @foreach (var group in Model.Groups)
+    else
     {
-        <section class="catalog-term" aria-labelledby="semester-@group.Semester.Id">
-            <h2 id="semester-@group.Semester.Id">@group.Semester.Label</h2>
-            <table class="catalog-table" aria-labelledby="semester-@group.Semester.Id">
-                <thead>
-                    <tr>
-                        <th scope="col">Number</th>
-                        <th scope="col">Course</th>
-                        <th scope="col">Credits</th>
-                        <th scope="col">Prerequisites</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var course in group.Courses)
-                    {
-                        <tr>
-                            <th scope="row">@course.Number</th>
-                            <td>
-                                <a asp-action="Details" asp-route-id="@course.OfferingId" asp-route-search="@Model.Query.Search"
-                                   asp-route-semesterId="@Model.Query.SemesterId" asp-route-sort="@Model.Query.Sort">@course.Name</a>
-                            </td>
-                            <td>@course.Credits</td>
-                            <td>
-                                @if (course.Prerequisites.Count == 0)
-                                {
-                                    <span class="catalog-muted">None</span>
-                                }
-                                else
-                                {
-                                    <ul class="catalog-prerequisites">
-                                        @foreach (var prerequisite in course.Prerequisites)
+        <form asp-action="RequestRegistration" method="post" data-registration-form>
+            <partial name="_CatalogQueryFields" model="Model.Query" />
+            @if (Model.Registration?.HasStudentProfile == true)
+            {
+                <div class="registration-actions">
+                    <button type="submit" class="btn btn-forest">Request selected courses</button>
+                    <span data-selection-count aria-live="polite"></span>
+                    <span class="catalog-muted">Requests stay pending until an administrator approves them.</span>
+                </div>
+            }
+            else
+            {
+                <p class="catalog-muted mt-3">A student profile is required to request registration.</p>
+            }
+            @foreach (var group in Model.Groups)
+            {
+                <section class="catalog-term" aria-labelledby="semester-@group.Semester.Id">
+                    <h2 id="semester-@group.Semester.Id">@group.Semester.Label</h2>
+                    <table class="catalog-table" aria-labelledby="semester-@group.Semester.Id">
+                        <thead>
+                            <tr>
+                                <th scope="col">Number</th>
+                                <th scope="col">Course</th>
+                                <th scope="col">Credits</th>
+                                <th scope="col">Prerequisites</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var course in group.Courses)
+                            {
+                                var option = Model.Registration?.ByOffering.GetValueOrDefault(course.OfferingId);
+                                <tr>
+                                    <th scope="row">@course.Number</th>
+                                    <td>
+                                        <div class="catalog-course-choice">
+                                            @if (option is { ExistingStatus: null })
+                                            {
+                                                <input type="checkbox" class="form-check-input" name="OfferingIds" value="@course.OfferingId"
+                                                       aria-label="Select @course.Number for @group.Semester.Label" />
+                                            }
+                                            <div>
+                                                <a asp-action="Details" asp-route-id="@course.OfferingId" asp-route-search="@Model.Query.Search"
+                                                   asp-route-semesterId="@Model.Query.SemesterId" asp-route-sort="@Model.Query.Sort">@course.Name</a>
+                                                @if (option?.ExistingStatus is { } status)
+                                                {
+                                                    <span class="catalog-registration-status">@(status == RegistrationStatus.Pending ? "Request pending" : status.ToString())</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@course.Credits</td>
+                                    <td>
+                                        @if (course.Prerequisites.Count == 0)
                                         {
-                                            <li>@prerequisite.Number</li>
+                                            <span class="catalog-muted">None</span>
                                         }
-                                    </ul>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </section>
+                                        else
+                                        {
+                                            <ul class="catalog-prerequisites">
+                                                @foreach (var prerequisite in course.Prerequisites)
+                                                {
+                                                    <li>@prerequisite.Number</li>
+                                                }
+                                            </ul>
+                                        }
+                                        @if (option?.Missing.Count > 0)
+                                        {
+                                            <span class="registration-error">@option.Eligibility</span>
+                                        }
+                                        else if (option is not null && course.Prerequisites.Count > 0)
+                                        {
+                                            <span class="catalog-muted">@option.Eligibility</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </section>
+            }
+        </form>
     }
 </section>

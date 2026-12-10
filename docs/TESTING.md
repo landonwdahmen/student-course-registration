@@ -21,6 +21,8 @@ AuthenticationTests exercises the MVC pipeline and cookie handling in memory wit
 
 AcademicDatabaseTests checks the migration, database constraints, concurrent seed reruns and completion histories. CourseCatalogTests queries real PostgreSQL for grouping, search, filtering and all six sorts. It also checks the rendered MVC pages, query-state preservation and student role enforcement.
 
+RegistrationTests exercises the real registration service, database constraints and MVC POST flow. Each state-changing case uses its own student and removes that student's test rows from the temporary database. The concurrency case holds both submissions before their first INSERT so both pass the initial duplicate check and the PostgreSQL unique index resolves the race.
+
 ## Local diagnostics
 
 ```powershell
@@ -59,6 +61,35 @@ Stop Kestrel with Ctrl+C. The database diagnostic should report `student_registr
 ## M3 manual catalog check
 
 Sign in as `student1` and open **Course catalog** from the dashboard. Confirm Spring 2027 shows seven offerings and Fall 2027 shows six. Search for `soFTware`, select Fall 2027 and choose **Course name (Z–A)**. Apply the filters and confirm CSC 350 appears above CSC 410. Open CSC 410, confirm both prerequisites and use **Back to course catalog** to restore the filters. Clear the filters and choose **Semester (latest first)**. Confirm Fall 2027 appears above Spring 2027. Search for an absent course and check the empty result message. Repeat at 375 CSS pixels. Visit `/CourseCatalog` while signed out and while signed in as `admin` to confirm the login challenge and access denial.
+
+## M4 manual registration check
+
+```powershell
+Set-Location C:\Dev\Projects\student-course-registration
+dotnet restore StudentCourseRegistration.slnx
+dotnet build StudentCourseRegistration.slnx --no-restore
+.\scripts\Set-LocalDatabase.ps1
+docker compose up -d --wait postgres
+dotnet ef database update --project src/StudentCourseRegistration.Web --no-build
+dotnet ef migrations has-pending-model-changes --project src/StudentCourseRegistration.Web --no-build
+dotnet test StudentCourseRegistration.slnx --no-build
+dotnet run --project src/StudentCourseRegistration.Web --no-build --launch-profile https
+```
+
+Use the existing demo passwords from the private file described in the [setup guide](../README.md). Submissions made through this walkthrough create Pending rows in the database the app is using.
+
+1. Open the local sign-in page and sign in as `student1`. In **Course catalog**, filter to Spring 2027 and select both CSC 150 and CSC 250. Confirm the selection count, then choose **Request selected courses**. CSC 150 should show Pending and CSC 250 should report missing CSC 150. The semester filter should remain selected after the redirect. [Local sign-in](https://localhost:7183/Account/Login)
+2. Sign in as `student4`, open Spring 2027 CSC 410 and submit from details. The result should name CSC 350 as the sole missing prerequisite.
+3. Sign in as `student3` and submit Spring 2027 CSC 410 from details. Confirm the success message and reopen details to see **Request pending administrator review**. Stop Kestrel with Ctrl+C when finished.
+
+## M4 evidence - December 10, 2026
+
+- Restore succeeded. Both projects built with zero warnings and zero errors. All 60 automated cases passed in 13 seconds, including the original 45 cases and 15 new registration cases. There were zero failures and skips.
+- PostgreSQL 16.16 remained healthy on port 5435. The application diagnostic connected to `student_registration`. EF applied `20261210183500_AddRegistrations` and reported no pending model changes. The migration added the table, foreign keys, status check and indexes.
+- All 13 preexisting table fingerprints matched before and after the migration, including Identity user rows and password hashes. The five accounts, four profiles, eight courses, three semesters, 18 offerings, six prerequisites and nine completions were preserved.
+- Live Kestrel on trusted HTTPS returned 200, HTTP redirected with 307 and all five linked local assets returned 200. Live submissions used a disposable database on this project's Compose service. The mixed CSC 150 and CSC 250 submission saved only CSC 150. CSC 410 was blocked when both prerequisites or only CSC 350 were missing, and succeeded when both were complete. Both saved rows were Pending, with empty decision fields. A duplicate was rejected and the catalog and details showed the Pending status.
+- Development remained at zero registrations. No temporary test or live databases remained. Container IDs and states matched before and after live verification.
+- The previously deferred NuGet timestamp revocation verification remains open.
 
 ## M3 evidence - December 10, 2026
 
@@ -156,4 +187,24 @@ dotnet nuget verify "$HOME\.nuget\packages\newtonsoft.json\13.0.4\newtonsoft.jso
 - Both local credential files were confirmed excluded from Git.
 - M3 was reviewed and accepted by the owner.
 - UTC-based course availability and indirect prerequisite cycle detection remain documented limitations.
+- The previously documented NuGet certificate revocation warning remains deferred.
+
+## Independent M4 owner verification - December 10, 2026
+
+- Individual and multiple-course registration submissions verified through local HTTPS.
+- Mixed submission successfully created a pending CSC 150 request while preventing CSC 250 registration due to an incomplete prerequisite.
+- Student4 was correctly identified as missing CSC 350 when attempting to request CSC 410.
+- Student3 successfully requested CSC 410 after completing both required prerequisites.
+- Duplicate prevention, prerequisite feedback, pending status display and catalog filter preservation were reviewed.
+- Registration entity, database constraints, registration service, controller, concurrency handling and automated test source code were reviewed.
+- PostgreSQL integration test database isolation was reviewed.
+- Both projects built successfully.
+- Automated tests passed: 60 of 60, no failures or skips.
+- Automated test duration: 13.8 seconds.
+- Development database contained exactly two expected registrations: student1 for CSC 150 and student3 for CSC 410, both Pending for Spring 2027.
+- Both pending registration records were retained for M5 verification.
+- No temporary registration test databases remained.
+- Both local credential files were confirmed excluded from Git.
+- M4 was reviewed and accepted by the owner.
+- The existing UTC availability policy, direct prerequisite enforcement and 20-offering submission limit remain documented design decisions.
 - The previously documented NuGet certificate revocation warning remains deferred.

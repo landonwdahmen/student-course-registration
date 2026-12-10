@@ -6,12 +6,15 @@ namespace StudentCourseRegistration.Web.Data;
 
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
+    public const string UniqueStudentOffering = "IX_Registrations_StudentId_CourseOfferingId";
+
     public DbSet<Student> Students => Set<Student>();
     public DbSet<Course> Courses => Set<Course>();
     public DbSet<Semester> Semesters => Set<Semester>();
     public DbSet<CourseOffering> CourseOfferings => Set<CourseOffering>();
     public DbSet<CoursePrerequisite> CoursePrerequisites => Set<CoursePrerequisite>();
     public DbSet<CourseCompletion> CourseCompletions => Set<CourseCompletion>();
+    public DbSet<Registration> Registrations => Set<Registration>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -66,6 +69,18 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             completion.HasKey(c => new { c.StudentId, c.CourseId });
             completion.HasOne(c => c.Student).WithMany(s => s.Completions).OnDelete(DeleteBehavior.Restrict);
             completion.HasOne(c => c.Course).WithMany().OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Registration>(registration =>
+        {
+            registration.HasIndex(r => new { r.StudentId, r.CourseOfferingId })
+                .IsUnique().HasDatabaseName(UniqueStudentOffering);
+            registration.HasOne(r => r.Student).WithMany(s => s.Registrations).OnDelete(DeleteBehavior.Restrict);
+            registration.HasOne(r => r.CourseOffering).WithMany(o => o.Registrations).OnDelete(DeleteBehavior.Restrict);
+            registration.HasOne(r => r.DecidedByUser).WithMany().OnDelete(DeleteBehavior.Restrict);
+            // Npgsql maps a uint row version to the PostgreSQL xmin system column.
+            registration.Property(r => r.Version).IsRowVersion();
+            registration.ToTable(table => table.HasCheckConstraint("CK_Registrations_Status", "\"Status\" BETWEEN 1 AND 5"));
         });
     }
 }

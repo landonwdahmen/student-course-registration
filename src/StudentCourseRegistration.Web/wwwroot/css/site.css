@@ -119,6 +119,12 @@ footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; col
 .catalog-detail { max-width: 48rem; }
 .catalog-detail dl { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-bottom: 0; }
 .catalog-detail dd { margin-bottom: 0; }
+.registration-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1rem; }
+.registration-feedback { background: #fffef9; border-left: 3px solid #c68129; padding: .85rem 1rem; margin-bottom: 1rem; }
+.registration-error { color: #8c3825; }
+.catalog-course-choice { display: flex; align-items: baseline; gap: .4rem; }
+.catalog-course-choice > input { flex: 0 0 auto; }
+.catalog-registration-status { display: block; color: #49625d; font-weight: 650; }
 
 @media (max-width: 900px) {
     .catalog-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }

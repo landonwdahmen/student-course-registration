@@ -6,4 +6,5 @@ public class Student
     public required string ApplicationUserId { get; set; }
     public ApplicationUser ApplicationUser { get; set; } = null!;
     public ICollection<CourseCompletion> Completions { get; } = new List<CourseCompletion>();
+    public ICollection<Registration> Registrations { get; } = new List<Registration>();
 }

@@ -160,7 +160,7 @@ public class AuthenticationTests(PostgresAuthFixture fixture)
         return await client.PostAsync(Login, form);
     }
 
-    private static async Task<string> GetAntiforgeryTokenAsync(HttpClient client, string path)
+    internal static async Task<string> GetAntiforgeryTokenAsync(HttpClient client, string path)
     {
         using var page = await client.GetAsync(path);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);

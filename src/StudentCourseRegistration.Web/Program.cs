@@ -26,6 +26,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddAuthorization();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICourseCatalog, CourseCatalog>();
+builder.Services.AddScoped<RegistrationService>();
 
 var app = builder.Build();
 
