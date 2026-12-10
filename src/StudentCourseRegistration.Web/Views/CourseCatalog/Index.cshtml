@@ -12,22 +12,7 @@
     <h1>Course catalog</h1>
     @if (ViewData["RegistrationFeedback"] is RegistrationSubmission feedback)
     {
-        <section class="registration-feedback" aria-labelledby="registration-results" role="status">
-            <h2 id="registration-results">Registration results</h2>
-            @if (feedback.Error is not null)
-            {
-                <p class="registration-error mb-0">@feedback.Error</p>
-            }
-            else
-            {
-                <ul class="mb-0">
-                    @foreach (var outcome in feedback.Outcomes)
-                    {
-                        <li class="@(outcome.Succeeded ? null : "registration-error")">@outcome.Message</li>
-                    }
-                </ul>
-            }
-        </section>
+        <partial name="_RegistrationFeedback" model="feedback" />
     }
     <form class="catalog-filters" asp-action="Index" method="get" role="search" aria-label="Filter course catalog">
         <div>
@@ -111,6 +96,11 @@
                                                 @if (option?.ExistingStatus is { } status)
                                                 {
                                                     <span class="catalog-registration-status">@(status == RegistrationStatus.Pending ? "Request pending" : status.ToString())</span>
+                                                    @if (option.CanResubmit)
+                                                    {
+                                                        <a asp-action="Details" asp-route-id="@course.OfferingId" asp-route-search="@Model.Query.Search"
+                                                           asp-route-semesterId="@Model.Query.SemesterId" asp-route-sort="@Model.Query.Sort">Review and resubmit @course.Number</a>
+                                                    }
                                                 }
                                             </div>
                                         </div>

@@ -125,6 +125,19 @@ footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; col
 .catalog-course-choice { display: flex; align-items: baseline; gap: .4rem; }
 .catalog-course-choice > input { flex: 0 0 auto; }
 .catalog-registration-status { display: block; color: #49625d; font-weight: 650; }
+.registration-table { min-width: 36rem; }
+.registration-status {
+    display: inline-block;
+    padding: .15rem .5rem;
+    border: 1px solid currentColor;
+    border-radius: .35rem;
+    background: #f5f2e8;
+    color: #4d4e43;
+    font-weight: 650;
+}
+.registration-status[data-status="Approved"] { background: #e9eee6; color: #244836; }
+.registration-status[data-status="Pending"] { background: #fbefcc; color: #654b15; }
+.registration-status[data-status="Denied"] { background: #f8e9e3; color: #783b31; }
 
 @media (max-width: 900px) {
     .catalog-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -137,6 +150,8 @@ footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; col
     .catalog-table thead th:nth-child(1) { width: 3.95rem; }
     .catalog-table thead th:nth-child(3) { width: 3.5rem; }
     .catalog-table thead th:nth-child(4) { width: 6rem; }
+    .registration-table { table-layout: auto; }
+    .registration-table thead th:nth-child(n) { width: auto; }
 }
 
 @media (max-width: 991px) {

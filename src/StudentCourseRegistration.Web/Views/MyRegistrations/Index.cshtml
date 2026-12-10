@@ -1,0 +1,55 @@
+@model StudentRegistrations
+@{
+    ViewData["Title"] = "My Registrations";
+    var sections = new[]
+    {
+        (Title: "Enrolled courses", Status: (RegistrationStatus?)RegistrationStatus.Approved, Action: "Drop",
+            Button: "Drop selected courses", Empty: "You have no Approved courses."),
+        (Title: "Pending requests", Status: (RegistrationStatus?)RegistrationStatus.Pending, Action: "Withdraw",
+            Button: "Withdraw selected requests", Empty: "You have no Pending requests."),
+        (Title: "Past registrations", Status: (RegistrationStatus?)null, Action: "",
+            Button: "", Empty: "You have no Denied, Withdrawn or Dropped registrations.")
+    };
+}
+<section class="academic-panel">
+    <h1>My Registrations</h1>
+    <a class="btn btn-outline-forest" asp-controller="CourseCatalog" asp-action="Index">Add courses from the catalog</a>
+    @if (ViewData["RegistrationFeedback"] is RegistrationSubmission feedback)
+    {
+        <partial name="_RegistrationFeedback" model="feedback" />
+    }
+    @if (!Model.HasProfile)
+    {
+        <p class="catalog-empty">A student profile is required to view registrations.</p>
+    }
+    else
+    {
+        @foreach (var group in sections)
+        {
+            var rows = Model.Rows.Where(r => group.Status.HasValue ? r.Status == group.Status
+                : r.Status is not (RegistrationStatus.Approved or RegistrationStatus.Pending)).ToList();
+            <section class="catalog-term">
+                <h2>@group.Title</h2>
+                @if (rows.Count == 0)
+                {
+                    <p class="catalog-muted">@group.Empty</p>
+                }
+                else if (group.Status.HasValue)
+                {
+                    <form asp-action="@group.Action" method="post" data-registration-form
+                          data-confirm="@($"{group.Button}?")">
+                        <partial name="_RegistrationRows" model="rows" view-data='new ViewDataDictionary(ViewData) { ["Selectable"] = true }' />
+                        <div class="registration-actions">
+                            <button type="submit" class="btn btn-forest">@group.Button</button>
+                            <span data-selection-count aria-live="polite"></span>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <partial name="_RegistrationRows" model="rows" />
+                }
+            </section>
+        }
+    }
+</section>

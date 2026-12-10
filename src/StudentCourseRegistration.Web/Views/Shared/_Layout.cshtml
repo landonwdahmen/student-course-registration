@@ -25,11 +25,13 @@
                     @if (User.IsInRole(RoleNames.Administrator))
                     {
                         <a asp-controller="AdministratorDashboard" asp-action="Index">Administrator dashboard</a>
+                        <a asp-controller="RegistrationRequests" asp-action="Index">Registration requests</a>
                     }
                     @if (isStudent)
                     {
                         <a asp-controller="StudentDashboard" asp-action="Index">Student dashboard</a>
                         <a asp-controller="CourseCatalog" asp-action="Index">Course catalog</a>
+                        <a asp-controller="MyRegistrations" asp-action="Index">My Registrations</a>
                     }
                     <span class="signed-in-user">@User.Identity.Name</span>
                     <form asp-controller="Account" asp-action="Logout" method="post">

@@ -1,0 +1,39 @@
+@model IReadOnlyList<RegistrationRow>
+@foreach (var semester in Model.GroupBy(r => r.Semester))
+{
+    <h3 class="h5 mt-3">@semester.Key.Label</h3>
+    <div class="table-responsive">
+        <table class="catalog-table registration-table" aria-label="@semester.Key.Label">
+            <thead>
+                <tr>
+                    <th scope="col">Course</th>
+                    <th scope="col">Credits</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Requested</th>
+                    <th scope="col">Decision</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in semester)
+                {
+                    <tr>
+                        <th scope="row">
+                            <div class="catalog-course-choice">
+                                @if (ViewData["Selectable"] is true)
+                                {
+                                    <input type="checkbox" class="form-check-input" name="selections" value="@($"{row.Id}:{row.Version}")"
+                                           aria-label="Select @row.Number for @semester.Key.Label" />
+                                }
+                                <span>@row.Number @row.CourseName</span>
+                            </div>
+                        </th>
+                        <td>@row.Credits</td>
+                        <td><span class="registration-status" data-status="@row.Status">@row.Status</span></td>
+                        <td>@row.RequestTime</td>
+                        <td>@(row.DecisionTime ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

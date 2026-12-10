@@ -35,3 +35,9 @@
 - Use the catalog's semester end-date policy for submission. Compare that date and completion dates to the UTC date from TimeProvider. Every directly listed prerequisite requires its own eligible completion record. Existing registrations and courses selected in the same batch leave completion history unchanged.
 - Accept up to 20 submitted IDs and process each distinct offering once in submission order. Return early for empty, oversized or malformed forms. Allow selection of courses with missing prerequisites so a mixed submission can show which specific courses succeeded and which prerequisites are missing.
 - Keep one row per student and offering for the lifetime of the registration. Persist eligible requests independently as Pending, catch only the named student/offering unique-index violation, and let unrelated database failures surface. Later resubmission can revalidate and update the existing row when those transitions are defined. PostgreSQL `xmin` protects future state changes from stale writes.
+
+## M5 decisions
+
+- Reuse RegistrationService and the M4 schema. Keep request creation by offering ID and use a separate versioned resubmission from course details. This prevents a replayed new-request form from reopening a registration.
+- Bind each action to a specific transition and enforce its allowed source status, student ownership or administrator role. Check the submitted `xmin` before deciding and handle EF optimistic concurrency conflicts during persistence. Save each student selection independently.
+- Use the registration row for current status and decision metadata. Keep the prior approval on a drop and clear the decision on resubmission. See the [registration lifecycle](DATABASE.md#registration-lifecycle).

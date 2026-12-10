@@ -1,0 +1,65 @@
+@model RegistrationRequests
+@{
+    ViewData["Title"] = "Registration requests";
+}
+<section class="academic-panel">
+    <h1>Registration requests</h1>
+    <form class="catalog-filters" asp-action="Index" method="get">
+        <div>
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" name="status" id="status">
+                <option value="all" selected="@(Model.Status is null)">All statuses</option>
+                @foreach (var status in Enum.GetValues<RegistrationStatus>())
+                {
+                    <option value="@status" selected="@(Model.Status == status)">@status</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="semester">Semester</label>
+            <select class="form-select" name="semesterId" id="semester">
+                <option value="">All semesters</option>
+                @foreach (var semester in Model.Semesters)
+                {
+                    <option value="@semester.Id" selected="@(Model.SemesterId == semester.Id)">@semester.Label</option>
+                }
+            </select>
+        </div>
+        <div class="catalog-actions">
+            <button type="submit" class="btn btn-forest">Apply</button>
+            <a class="btn btn-outline-forest" asp-action="Index">Reset</a>
+        </div>
+    </form>
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="catalog-empty">No registration requests match these filters.</p>
+    }
+    else
+    {
+        <div class="table-responsive mt-3">
+            <table class="catalog-table registration-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Semester</th>
+                        <th scope="col">Requested</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <th scope="row">@row.StudentName</th>
+                            <td><a asp-action="Details" asp-route-id="@row.Id">@row.Number @row.CourseName</a></td>
+                            <td>@row.Semester.Label</td>
+                            <td>@row.RequestTime</td>
+                            <td><span class="registration-status" data-status="@row.Status">@row.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,17 @@
+@model RegistrationSubmission
+<section class="registration-feedback" aria-labelledby="registration-results" role="status">
+    <h2 id="registration-results">Registration results</h2>
+    @if (Model.Error is not null)
+    {
+        <p class="registration-error mb-0">@Model.Error</p>
+    }
+    else
+    {
+        <ul class="mb-0">
+            @foreach (var outcome in Model.Outcomes)
+            {
+                <li class="@(outcome.Succeeded ? null : "registration-error")">@outcome.Message</li>
+            }
+        </ul>
+    }
+</section>

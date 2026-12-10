@@ -1,0 +1,67 @@
+@model RegistrationReview
+@{
+    var row = Model.Row;
+    ViewData["Title"] = "Registration request";
+}
+<section class="academic-panel">
+    <a class="catalog-back" asp-action="Index">Back to registration requests</a>
+    <p class="catalog-course-number">@row.Number</p>
+    <h1>@row.CourseName</h1>
+    @if (TempData["DecisionFeedback"] is string feedback)
+    {
+        <p role="status" class="registration-feedback @(TempData["DecisionSucceeded"] is true ? null : "registration-error")">@feedback</p>
+    }
+    <div class="catalog-detail">
+        <dl>
+            <div><dt>Student</dt><dd>@row.StudentName</dd></div>
+            <div><dt>Semester</dt><dd>@row.Semester.Label</dd></div>
+            <div><dt>Status</dt><dd><span class="registration-status" data-status="@row.Status">@row.Status</span></dd></div>
+            <div><dt>Requested</dt><dd>@row.RequestTime</dd></div>
+            @if (row.DecisionTime is not null)
+            {
+                <div><dt>Administrator decision</dt><dd>@row.DecisionTime by @row.DecidedBy</dd></div>
+            }
+        </dl>
+        <h2>Prerequisites</h2>
+        @if (Model.Prerequisites.Count == 0)
+        {
+            <p class="catalog-muted">None required.</p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var prerequisite in Model.Prerequisites)
+                {
+                    <li>
+                        <strong>@prerequisite.Number</strong> @prerequisite.Name
+                        @if (prerequisite.Satisfied)
+                        {
+                            <span>— Completed @prerequisite.CompletedOn?.ToString("MMM d, yyyy")</span>
+                        }
+                        else if (prerequisite.CompletedOn.HasValue)
+                        {
+                            <span class="registration-error">— Scheduled completion @prerequisite.CompletedOn.Value.ToString("MMM d, yyyy")</span>
+                        }
+                        else
+                        {
+                            <span class="registration-error">— No completion recorded</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        @if (!Model.IsAvailable)
+        {
+            <p class="registration-error">This offering is no longer available.</p>
+        }
+    </div>
+    @if (row.Status == RegistrationStatus.Pending)
+    {
+        <form asp-action="Approve" method="post" class="registration-actions">
+            <input type="hidden" name="Id" value="@row.Id" />
+            <input type="hidden" name="Version" value="@row.Version" />
+            <button type="submit" class="btn btn-forest" data-confirm="Approve this request?">Approve request</button>
+            <button type="submit" class="btn btn-outline-forest" asp-action="Deny" data-confirm="Deny this request?">Deny request</button>
+        </form>
+    }
+</section>

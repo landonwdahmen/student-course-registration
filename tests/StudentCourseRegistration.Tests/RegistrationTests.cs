@@ -11,7 +11,7 @@ using StudentCourseRegistration.Web.Services;
 namespace StudentCourseRegistration.Tests;
 
 [Collection(PostgresCollection.Name)]
-public class RegistrationTests(PostgresAuthFixture fixture) : IAsyncLifetime
+public partial class RegistrationTests(PostgresAuthFixture fixture) : IAsyncLifetime
 {
     private const string Catalog = "/CourseCatalog";
     private const string Submit = Catalog + "/RequestRegistration";
@@ -127,7 +127,7 @@ public class RegistrationTests(PostgresAuthFixture fixture) : IAsyncLifetime
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var duplicate = await OfferingAsync(db, "CSC 150");
         var other = await OfferingAsync(db, "ENGL 101");
-        var gate = new ConcurrentInsertGate(duplicate);
+        var gate = new ConcurrentSaveGate(duplicate, EntityState.Added);
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseNpgsql(db.Database.GetConnectionString()).AddInterceptors(gate).Options;
         var clock = scope.ServiceProvider.GetRequiredService<TimeProvider>();
@@ -334,7 +334,7 @@ public class RegistrationTests(PostgresAuthFixture fixture) : IAsyncLifetime
 
     private sealed record TestStudent(int Id, string UserId, string UserName, string Password);
 
-    private sealed class ConcurrentInsertGate(int offeringId) : SaveChangesInterceptor
+    private sealed class ConcurrentSaveGate(int offeringId, EntityState state) : SaveChangesInterceptor
     {
         private readonly TaskCompletionSource _bothReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private int _arrivals;
@@ -343,7 +343,7 @@ public class RegistrationTests(PostgresAuthFixture fixture) : IAsyncLifetime
             InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
             if (eventData.Context!.ChangeTracker.Entries<Registration>()
-                .Any(e => e.State == EntityState.Added && e.Entity.CourseOfferingId == offeringId))
+                .Any(e => e.State == state && e.Entity.CourseOfferingId == offeringId))
             {
                 if (Interlocked.Increment(ref _arrivals) == 2)
                     _bothReady.SetResult();

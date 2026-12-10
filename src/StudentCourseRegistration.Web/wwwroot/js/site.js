@@ -3,14 +3,20 @@ const now = new Date();
 today.dateTime = now.toISOString();
 today.textContent = new Intl.DateTimeFormat("en-US", { dateStyle: "full" }).format(now);
 
-const registrationForm = document.querySelector("[data-registration-form]");
-const selectionCount = registrationForm?.querySelector("[data-selection-count]");
-if (selectionCount) {
+for (const registrationForm of document.querySelectorAll("[data-registration-form]")) {
+    const selectionCount = registrationForm.querySelector("[data-selection-count]");
     const updateCount = () => {
-        const selected = registrationForm.querySelectorAll('input[name="OfferingIds"]:checked').length;
+        const selected = registrationForm.querySelectorAll('input[type="checkbox"]:checked').length;
         selectionCount.textContent = `${selected} selected`;
     };
     registrationForm.addEventListener("change", updateCount);
     window.addEventListener("pageshow", updateCount);
     updateCount();
 }
+
+document.addEventListener("submit", event => {
+    const prompt = event.submitter?.dataset.confirm ?? event.target.dataset.confirm;
+    if (prompt && !window.confirm(prompt)) {
+        event.preventDefault();
+    }
+});

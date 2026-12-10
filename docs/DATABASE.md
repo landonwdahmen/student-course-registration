@@ -16,7 +16,20 @@ The local app uses PostgreSQL on 127.0.0.1:5435 with database `student_registrat
 
 Academic foreign keys use restricted deletes to protect related records, including the student profile when deleting an Identity user. Unique and composite keys cover lookups by their leading column. Separate foreign-key indexes cover semester offerings, prerequisite-course lookups and course completions by course. Multi-course prerequisite cycle detection remains outside the current scope.
 
-Registration foreign keys use restricted deletes. Separate indexes cover offering and deciding-user lookups. The status check allows Pending (1), Approved (2), Denied (3), Withdrawn (4) and Dropped (5). PostgreSQL stores both timestamps as `timestamp with time zone`. EF Core uses the PostgreSQL `xmin` system column as an optimistic concurrency token so a stale future update fails.
+Registration foreign keys use restricted deletes. Separate indexes cover offering and deciding-user lookups. The status check allows Pending (1), Approved (2), Denied (3), Withdrawn (4) and Dropped (5). PostgreSQL stores both timestamps as `timestamp with time zone`. M5 uses the existing schema. Management forms carry PostgreSQL `xmin`, which the service compares against the loaded version. EF Core also includes it in the update predicate to detect changes committed after the form check. A conflict returns feedback and the redirected view retrieves current data.
+
+## Registration lifecycle
+
+| From | To | Actor |
+|---|---|---|
+| Pending | Approved or Denied | Administrator |
+| Pending | Withdrawn | Owning student |
+| Approved | Dropped | Owning student |
+| Denied, Withdrawn or Dropped | Pending | Owning student |
+
+Approved rows represent enrollment. Pending rows represent requests. Prerequisites come from completed `CourseCompletions` dated on or before the current UTC date. Submission, approval and resubmission require an available offering and all direct prerequisites. Administrators may deny any Pending request.
+
+Approval and denial record the deciding Identity user and the UTC decision time. Dropping preserves approval metadata. Resubmission reuses the same student/offering row, updates the UTC request time and clears decision metadata. Standard management actions retain each registration row.
 
 ## Development records
 

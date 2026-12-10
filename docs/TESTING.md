@@ -23,6 +23,8 @@ AcademicDatabaseTests checks the migration, database constraints, concurrent see
 
 RegistrationTests exercises the real registration service, database constraints and MVC POST flow. Each state-changing case uses its own student and removes that student's test rows from the temporary database. The concurrency case holds both submissions before their first INSERT so both pass the initial duplicate check and the PostgreSQL unique index resolves the race.
 
+RegistrationManagementTests extends that suite with student and administrator workflows. The concurrency cases pause both operations before their UPDATE so both pass the browser-version check and PostgreSQL resolves the conflict through `xmin`.
+
 ## Local diagnostics
 
 ```powershell
@@ -81,6 +83,18 @@ Use the existing demo passwords from the private file described in the [setup gu
 1. Open the local sign-in page and sign in as `student1`. In **Course catalog**, filter to Spring 2027 and select both CSC 150 and CSC 250. Confirm the selection count, then choose **Request selected courses**. CSC 150 should show Pending and CSC 250 should report missing CSC 150. The semester filter should remain selected after the redirect. [Local sign-in](https://localhost:7183/Account/Login)
 2. Sign in as `student4`, open Spring 2027 CSC 410 and submit from details. The result should name CSC 350 as the sole missing prerequisite.
 3. Sign in as `student3` and submit Spring 2027 CSC 410 from details. Confirm the success message and reopen details to see **Request pending administrator review**. Stop Kestrel with Ctrl+C when finished.
+
+## M5 evidence - December 10, 2026
+
+- Audited restore and the solution build passed with zero build warnings and errors. All 83 automated cases passed in 24 seconds on the final run, including all 60 M4 cases and 23 new cases. The suite reported zero failures and skips. The direct and transitive package audit reported no known vulnerable packages from its configured sources.
+- R10 and R11 were verified through authenticated My Registrations requests, enrollment and Pending sections, ownership isolation, single and multiple drops and withdrawals, mixed outcomes and retained drop metadata. R12 was verified through the catalog POST used to add another course, resubmission of all three inactive statuses, eligibility rechecks and Pending and Approved duplicate rejection.
+- R14 was verified through the Pending queue, status and semester filtering, and prerequisite completion information. R15 and R16 were verified through individual approval and denial, approval-time eligibility, deciding-user identity and the TimeProvider UTC timestamp.
+- Additional automated coverage exercised invalid transitions, stale browser tokens, administrator and student update races, cross-role and anonymous requests, POST-only management actions and antiforgery enforcement on every management POST.
+- Live Kestrel over trusted HTTPS returned HTTP 200, redirected HTTP with 307 and served all five linked local assets. In a disposable PostgreSQL database, a student submitted two Spring 2027 requests and received the missing-prerequisite message for a third. The administrator approved CSC 150, denied ENGL 101 and received feedback on a stale decision. The student saw enrollment, dropped CSC 150, resubmitted ENGL 101 and withdrew it. PostgreSQL retained exactly the two test rows with the expected status and decision fields.
+- The disposable database applied the existing migrations. EF reported zero pending model changes. The known NuGet timestamp certificate revocation warning remains deferred.
+- The development diagnostic connected to `student_registration`. Row counts and fingerprints matched across all 15 public tables before and after verification. The owner-created Spring 2027 requests for student1 (CSC 150) and student3 (CSC 410) retained their Pending statuses and original `xmin` values. No temporary test or rehearsal databases remained.
+
+Use the [M5 rehearsal](DEMO.md#m5-rehearsal-in-a-disposable-database) for the manual browser checks.
 
 ## M4 evidence - December 10, 2026
 
@@ -207,4 +221,25 @@ dotnet nuget verify "$HOME\.nuget\packages\newtonsoft.json\13.0.4\newtonsoft.jso
 - Both local credential files were confirmed excluded from Git.
 - M4 was reviewed and accepted by the owner.
 - The existing UTC availability policy, direct prerequisite enforcement and 20-offering submission limit remain documented design decisions.
+- The previously documented NuGet certificate revocation warning remains deferred.
+
+## Independent M5 owner verification - December 10, 2026
+
+- Both projects built successfully.
+- Automated tests passed: 83 of 83, no failures or skips.
+- Automated test duration: 26.5 seconds.
+- Successfully created, migrated and seeded an isolated disposable review database.
+- Student registration management and administrator approval workflows were manually verified through trusted local HTTPS.
+- Mixed registration submissions correctly accepted eligible courses and rejected courses with unmet prerequisites.
+- Approved enrollment did not incorrectly satisfy course completion prerequisites.
+- Administrator approval and denial were verified.
+- Registration resubmission, batch withdrawal and batch dropping were verified.
+- Registration status indicators and student and administrator interfaces were visually reviewed.
+- Both original development registrations remained Pending with unchanged row versions of 1377 and 1378.
+- The disposable review database was successfully removed.
+- No temporary registration test or review databases remained.
+- Application connectivity to the original development database was restored and verified.
+- Both local credential files remained excluded from Git.
+- Minor visual and usability improvements were identified for M6.
+- M5 was reviewed and accepted by the owner.
 - The previously documented NuGet certificate revocation warning remains deferred.

@@ -39,12 +39,28 @@ public class CourseCatalogController(ICourseCatalog catalog, RegistrationService
         var submission = ModelState.IsValid
             ? await registration.RequestAsync(userManager.GetUserId(User), input.OfferingIds, cancellationToken)
             : new RegistrationSubmission("The course selection was invalid. Refresh the catalog and try again.", []);
+        return CatalogWithFeedback(input.Query, submission);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Resubmit([FromForm] RegistrationChange change, [FromForm] RegistrationInput input,
+        CancellationToken cancellationToken)
+    {
+        var submission = ModelState.IsValid && change.Version.HasValue
+            ? new RegistrationSubmission(null, [await registration.ResubmitAsync(userManager.GetUserId(User),
+                change.Id, change.Version, cancellationToken)])
+            : new RegistrationSubmission("The registration selection was invalid. Refresh the catalog and try again.", []);
+        return CatalogWithFeedback(input.Query, submission);
+    }
+
+    private IActionResult CatalogWithFeedback(CatalogQuery query, RegistrationSubmission submission)
+    {
         TempData["RegistrationFeedback"] = JsonSerializer.Serialize(submission);
         return RedirectToAction(nameof(Index), new
         {
-            search = input.Query.Search is { Length: <= 120 } ? input.Query.Search : null,
-            semesterId = input.Query.SemesterId,
-            sort = input.Query.Sort is { Length: <= 20 } ? input.Query.Sort : null
+            search = query.Search is { Length: <= 120 } ? query.Search : null,
+            semesterId = query.SemesterId,
+            sort = query.Sort is { Length: <= 20 } ? query.Sort : null
         });
     }
 }

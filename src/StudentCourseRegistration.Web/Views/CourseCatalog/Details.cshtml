@@ -53,18 +53,31 @@
         {
             <p class="catalog-registration-status mb-0">Request pending administrator review.</p>
         }
-        else if (option.ExistingStatus is { } status)
+        else if (option.ExistingStatus is { } status && !option.CanResubmit)
         {
             <p class="catalog-registration-status mb-0">Registration status: @status</p>
         }
         else
         {
             <p class="@(option.Missing.Count > 0 ? "registration-error mb-0" : "catalog-muted mb-0")">@option.Eligibility</p>
-            <form asp-action="RequestRegistration" method="post">
-                <partial name="_CatalogQueryFields" model="Model.Query" />
-                <input type="hidden" name="OfferingIds" value="@details.Course.OfferingId" />
-                <button type="submit" class="btn btn-forest">Request registration</button>
-            </form>
+            @if (option.CanResubmit)
+            {
+                <p class="catalog-registration-status mb-0">Registration status: @option.ExistingStatus</p>
+                <form asp-action="Resubmit" method="post">
+                    <partial name="_CatalogQueryFields" model="Model.Query" />
+                    <input type="hidden" name="Id" value="@details.Course.OfferingId" />
+                    <input type="hidden" name="Version" value="@option.Version" />
+                    <button type="submit" class="btn btn-forest">Resubmit request</button>
+                </form>
+            }
+            else
+            {
+                <form asp-action="RequestRegistration" method="post">
+                    <partial name="_CatalogQueryFields" model="Model.Query" />
+                    <input type="hidden" name="OfferingIds" value="@details.Course.OfferingId" />
+                    <button type="submit" class="btn btn-forest">Request registration</button>
+                </form>
+            }
         }
     </div>
 </section>
