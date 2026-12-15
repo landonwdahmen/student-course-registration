@@ -7,6 +7,7 @@ using StudentCourseRegistration.Web.Services;
 namespace StudentCourseRegistration.Web.Controllers;
 
 [Authorize(Roles = RoleNames.Administrator)]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class RegistrationRequestsController(RegistrationService registrations, UserManager<ApplicationUser> users) : Controller
 {
     [HttpGet]

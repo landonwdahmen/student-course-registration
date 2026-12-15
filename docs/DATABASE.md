@@ -18,6 +18,8 @@ Academic foreign keys use restricted deletes to protect related records, includi
 
 Registration foreign keys use restricted deletes. Separate indexes cover offering and deciding-user lookups. The status check allows Pending (1), Approved (2), Denied (3), Withdrawn (4) and Dropped (5). PostgreSQL stores both timestamps as `timestamp with time zone`. M5 uses the existing schema. Management forms carry PostgreSQL `xmin`, which the service compares against the loaded version. EF Core also includes it in the update predicate to detect changes committed after the form check. A conflict returns feedback and the redirected view retrieves current data.
 
+The [rehearsal](DEMO.md) uses a separately named database on this same loopback service. Its script applies the existing migrations to the disposable database and uses read-only queries to compare development table contents and registration row versions before and after the run.
+
 ## Registration lifecycle
 
 | From | To | Actor |

@@ -208,6 +208,83 @@ public partial class RegistrationTests(PostgresAuthFixture fixture) : IAsyncLife
     }
 
     [Fact]
+    public async Task MaximumBatch_KeepsAllLongResultsServerSideUntilRedirect()
+    {
+        var student = await CreateStudentAsync();
+        await using var scope = fixture.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var course = new Course { Number = "BATCH-REVIEW", Name = "Batch review", Description = "Test course", Credits = 3 };
+        var prerequisites = Enumerable.Range(1, 8).Select(i => new CoursePrerequisite
+        {
+            Course = course,
+            PrerequisiteCourse = new Course
+            {
+                Number = $"PREREQUISITE-{i:000}", Name = $"Prerequisite {i}", Description = "Test prerequisite", Credits = 3
+            }
+        }).ToArray();
+        var offerings = Enumerable.Range(2090, RegistrationService.MaxOfferings).Select(year => new CourseOffering
+        {
+            Course = course,
+            Semester = new Semester
+            {
+                Term = AcademicTerm.Spring, Year = year, StartsOn = new DateOnly(year, 1, 1), EndsOn = new DateOnly(year, 5, 1)
+            }
+        }).ToArray();
+        db.AddRange(prerequisites);
+        db.AddRange(offerings);
+        await db.SaveChangesAsync();
+
+        try
+        {
+            using var client = await SignInAsync(student);
+            using var response = await PostAsync(client, offerings.Select(o => o.Id.ToString()), Catalog);
+            var session = Assert.Single(response.Headers.GetValues("Set-Cookie"));
+            Assert.StartsWith(".AspNetCore.Session=", session);
+            Assert.True(session.Length < 512);
+            Assert.Contains("secure", session, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("httponly", session, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Registration results", await client.GetStringAsync("/MyRegistrations"));
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            using var catalog = await client.GetAsync(response.Headers.Location);
+            Assert.Equal(HttpStatusCode.OK, catalog.StatusCode);
+            Assert.True(catalog.Headers.CacheControl?.NoStore);
+            var result = await catalog.Content.ReadAsStringAsync();
+            Assert.Contains("0 succeeded, 20 failed.", result);
+            Assert.Equal(RegistrationService.MaxOfferings, result.Split("Missing completed prerequisites:").Length - 1);
+            Assert.DoesNotContain("Registration results", await client.GetStringAsync(response.Headers.Location));
+            Assert.False(await db.Registrations.AnyAsync(r => r.StudentId == student.Id));
+        }
+        finally
+        {
+            db.RemoveRange(offerings);
+            db.RemoveRange(prerequisites);
+            await db.SaveChangesAsync();
+            db.RemoveRange(offerings.Select(o => o.Semester));
+            db.RemoveRange(prerequisites.Select(p => p.PrerequisiteCourse));
+            db.Remove(course);
+            await db.SaveChangesAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Logout_DiscardsUnreadRegistrationFeedbackForTheNextUser()
+    {
+        var student = await CreateStudentAsync();
+        var nextStudent = await CreateStudentAsync();
+        using var client = await SignInAsync(student);
+        using var response = await PostAsync(client, [], Catalog);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var token = await AuthenticationTests.GetAntiforgeryTokenAsync(client, "/StudentDashboard");
+        using var logoutForm = new FormUrlEncodedContent([KeyValuePair.Create("__RequestVerificationToken", token)]);
+        using var logout = await client.PostAsync("/Account/Logout", logoutForm);
+        Assert.Equal(HttpStatusCode.Redirect, logout.StatusCode);
+
+        using var login = await AuthenticationTests.SignInAsync(client, nextStudent.UserName, nextStudent.Password);
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+        Assert.DoesNotContain("Registration results", await client.GetStringAsync(Catalog));
+    }
+
+    [Fact]
     public async Task DetailsPost_SubmitsOneOfferingWithCompletedPrerequisites()
     {
         var student = await CreateStudentAsync();

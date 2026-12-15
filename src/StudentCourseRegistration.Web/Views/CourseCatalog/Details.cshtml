@@ -51,18 +51,18 @@
         }
         else if (option.ExistingStatus == RegistrationStatus.Pending)
         {
-            <p class="catalog-registration-status mb-0">Request pending administrator review.</p>
+            <p class="mb-0"><span class="registration-status" data-status="Pending">Pending</span> Request pending administrator review.</p>
         }
         else if (option.ExistingStatus is { } status && !option.CanResubmit)
         {
-            <p class="catalog-registration-status mb-0">Registration status: @status</p>
+            <span class="registration-status" data-status="@status">@status</span>
         }
         else
         {
             <p class="@(option.Missing.Count > 0 ? "registration-error mb-0" : "catalog-muted mb-0")">@option.Eligibility</p>
             @if (option.CanResubmit)
             {
-                <p class="catalog-registration-status mb-0">Registration status: @option.ExistingStatus</p>
+                <span class="registration-status" data-status="@option.ExistingStatus">@option.ExistingStatus</span>
                 <form asp-action="Resubmit" method="post">
                     <partial name="_CatalogQueryFields" model="Model.Query" />
                     <input type="hidden" name="Id" value="@details.Course.OfferingId" />

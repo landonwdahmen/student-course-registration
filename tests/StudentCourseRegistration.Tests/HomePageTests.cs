@@ -13,7 +13,7 @@ public class HomePageTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task GetRoot_ReturnsRegistrationPreview()
+    public async Task GetRoot_ReturnsRegistrationWelcomePage()
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
         {
@@ -27,7 +27,7 @@ public class HomePageTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
         Assert.Contains("Welcome | Student Course Registration", html);
-        Assert.Contains("Development preview", html);
+        Assert.Contains("Browse courses by semester", html);
         Assert.Contains("href=\"/Account/Login\"", html);
     }
 }

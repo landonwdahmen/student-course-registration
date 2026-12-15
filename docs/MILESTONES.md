@@ -8,7 +8,7 @@
 | M3 | Complete | Database design and semester catalog support search, sorting and prerequisite definitions. |
 | M4 | Complete | Server checks completions and accepts or rejects registration requests with feedback. |
 | M5 | Complete | Students manage registrations and administrators review and decide requests. |
-| M6 | Planned | All 16 requirements verified, security reviewed and Version 1.0 ready for release. |
+| M6 | Complete | All 16 requirements verified, security reviewed and local Version 1.0 prepared. |
 | M7 | Conditional | After successful Version 1.0, evaluate enhancements and compare technical approaches. |
 | M8 | Conditional | Regression checks pass for Version 2.0 release. |
 | M9 | Planned | Rehearse the demo and technical walkthrough. |
@@ -31,4 +31,8 @@ Review R02 and R07 through R09 against the [M4 verification evidence](TESTING.md
 
 ## M5 review gate
 
-Review R10, R11, R12, R14, R15 and R16 against the [M5 verification evidence](TESTING.md#m5-evidence---december-10-2026). Use the [disposable database rehearsal](DEMO.md#m5-rehearsal-in-a-disposable-database) to review enrollment, student management and administrator decisions. Owner approved M5 on December 10, 2026.
+Review R10, R11, R12, R14, R15 and R16 against the [M5 verification evidence](TESTING.md#m5-evidence---december-10-2026). Use the [disposable database rehearsal](DEMO.md#rehearse-in-a-disposable-database) to review enrollment, student management and administrator decisions. Owner approved M5 on December 10, 2026.
+
+## M6 review gate
+
+Review the [requirements matrix](REQUIREMENTS.md), [verification evidence](TESTING.md), [security review](SECURITY-REVIEW.md), [rehearsal](DEMO.md) and [release notes](RELEASE-NOTES.md). Owner approved M6 on December 14, 2026.

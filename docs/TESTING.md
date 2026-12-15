@@ -7,21 +7,28 @@ Run commands from the repository root in PowerShell. See the [setup guide](../RE
 ```powershell
 dotnet tool restore
 dotnet ef --version
-dotnet restore StudentCourseRegistration.slnx -p:NuGetAuditMode=all
-dotnet package list --vulnerable --include-transitive --no-restore
+dotnet restore StudentCourseRegistration.slnx --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all
+dotnet package list --project StudentCourseRegistration.slnx --vulnerable --include-transitive --no-restore
 dotnet build StudentCourseRegistration.slnx --no-restore
+dotnet build StudentCourseRegistration.slnx --no-restore -c Release
 .\scripts\Set-LocalDatabase.ps1
-docker compose up -d --wait postgres
+docker compose -p student-registration up -d --wait --pull never postgres
 dotnet test StudentCourseRegistration.slnx --no-build
+dotnet test StudentCourseRegistration.slnx -c Release --no-build
+dotnet ef migrations has-pending-model-changes --project src/StudentCourseRegistration.Web --no-build
+dotnet nuget verify "$HOME\.nuget\packages\newtonsoft.json\13.0.4\newtonsoft.json.13.0.4.nupkg" --all
+git check-ignore .env .local/demo-accounts.json
+git -c core.safecrlf=false diff --check
+git status --short --branch
 ```
 
-HomePageTests checks the welcome page and sign-in link in memory. To run only that check without PostgreSQL, use `dotnet test StudentCourseRegistration.slnx --no-build --filter FullyQualifiedName~HomePageTests`.
+HomePageTests checks the welcome page and sign-in link in memory. To run only that check without PostgreSQL, use `dotnet test StudentCourseRegistration.slnx --no-build --filter FullyQualifiedName~HomePageTests`. Run the PostgreSQL suite builds sequentially and use the [rehearsal](DEMO.md) for state-changing live checks.
 
 AuthenticationTests exercises the MVC pipeline and cookie handling in memory with redirects disabled and real PostgreSQL for Identity. The shared PostgreSQL fixture creates a uniquely named temporary database using the local Compose connection. It applies the Identity migration, creates independent test accounts with random passwords, then applies the academic migration and runs the development seed with separate test passwords. It drops its temporary database after the suite.
 
 AcademicDatabaseTests checks the migration, database constraints, concurrent seed reruns and completion histories. CourseCatalogTests queries real PostgreSQL for grouping, search, filtering and all six sorts. It also checks the rendered MVC pages, query-state preservation and student role enforcement.
 
-RegistrationTests exercises the real registration service, database constraints and MVC POST flow. Each state-changing case uses its own student and removes that student's test rows from the temporary database. The concurrency case holds both submissions before their first INSERT so both pass the initial duplicate check and the PostgreSQL unique index resolves the race.
+RegistrationTests exercises the real registration service, database constraints and MVC POST flow. Each state-changing case uses its own student and removes that student's test rows from the temporary database. The concurrency case holds both submissions before their first INSERT so both pass the initial duplicate check and the PostgreSQL unique index resolves the race. M6 adds a 20-offering long-feedback redirect and an account-switch case.
 
 RegistrationManagementTests extends that suite with student and administrator workflows. The concurrency cases pause both operations before their UPDATE so both pass the browser-version check and PostgreSQL resolves the conflict through `xmin`.
 
@@ -33,10 +40,7 @@ docker compose up -d --wait postgres
 docker compose ps
 docker compose exec -T postgres psql -U registration -d student_registration -c 'SELECT current_database(), current_user, version();'
 dotnet run --project src/StudentCourseRegistration.Web --no-build -- --check-db
-dotnet ef database update --project src/StudentCourseRegistration.Web --no-build
 dotnet ef migrations has-pending-model-changes --project src/StudentCourseRegistration.Web --no-build
-.\scripts\Initialize-DemoAccounts.ps1
-.\scripts\Initialize-DemoAccounts.ps1
 dotnet run --project src/StudentCourseRegistration.Web --no-build --launch-profile https
 ```
 
@@ -47,7 +51,7 @@ curl.exe -sSI http://localhost:5183/
 $base = 'https://localhost:7183'
 $page = Invoke-WebRequest "$base/" -UseBasicParsing
 $page.StatusCode
-$page.Content.Contains('Development preview')
+$page.Content.Contains('Browse courses by semester')
 [regex]::Matches($page.Content, '(?:href|src)="(/[^"]+\.(?:css|js|svg)(?:\?[^"]*)?)"') |
     ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique | ForEach-Object {
     $path = $_
@@ -66,23 +70,31 @@ Sign in as `student1` and open **Course catalog** from the dashboard. Confirm Sp
 
 ## M4 manual registration check
 
-```powershell
-Set-Location C:\Dev\Projects\student-course-registration
-dotnet restore StudentCourseRegistration.slnx
-dotnet build StudentCourseRegistration.slnx --no-restore
-.\scripts\Set-LocalDatabase.ps1
-docker compose up -d --wait postgres
-dotnet ef database update --project src/StudentCourseRegistration.Web --no-build
-dotnet ef migrations has-pending-model-changes --project src/StudentCourseRegistration.Web --no-build
-dotnet test StudentCourseRegistration.slnx --no-build
-dotnet run --project src/StudentCourseRegistration.Web --no-build --launch-profile https
-```
-
-Use the existing demo passwords from the private file described in the [setup guide](../README.md). Submissions made through this walkthrough create Pending rows in the database the app is using.
+Start a fresh [disposable rehearsal](DEMO.md) and use the existing demo accounts from the [setup guide](../README.md).
 
 1. Open the local sign-in page and sign in as `student1`. In **Course catalog**, filter to Spring 2027 and select both CSC 150 and CSC 250. Confirm the selection count, then choose **Request selected courses**. CSC 150 should show Pending and CSC 250 should report missing CSC 150. The semester filter should remain selected after the redirect. [Local sign-in](https://localhost:7183/Account/Login)
 2. Sign in as `student4`, open Spring 2027 CSC 410 and submit from details. The result should name CSC 350 as the sole missing prerequisite.
-3. Sign in as `student3` and submit Spring 2027 CSC 410 from details. Confirm the success message and reopen details to see **Request pending administrator review**. Stop Kestrel with Ctrl+C when finished.
+3. Sign in as `student3` and submit Spring 2027 CSC 410 from details. Confirm the success message and reopen details to see **Request pending administrator review**. Close the browser and press Enter in the rehearsal shell.
+
+## M6 evidence - December 11, 2026
+
+- Audited restore completed for both projects using SDK 10.0.405. EF CLI 10.0.16 restored. NuGet reported zero known vulnerable direct or transitive packages for either project from the configured sources. Debug and Release built with zero warnings and errors. All 85 tests passed in each configuration with no failures or skips. Debug took 68 seconds and Release took 57 seconds on the final test runs. EF reported no pending model changes.
+- Newtonsoft.Json 13.0.4 signature verification returned exit code 0 with the author timestamp warning below. Revocation status remains unknown because the endpoint was unreachable. Verification returned no invalid-signature error. TLS and signature checks retained their defaults.
+
+  > NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached.
+  > NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+- The running image reported PostgreSQL 16.16 on Debian and the service was healthy on `127.0.0.1:5435`. PostgreSQL's support table lists 16.16 as the current minor release for 16. The upstream security review covers the server release, with no separate Debian image-layer scan. [Version policy](https://www.postgresql.org/support/versioning/) [Server advisories](https://www.postgresql.org/support/security/16/)
+- Trusted Kestrel HTTPS worked without a certificate override, and HTTP redirected with 307. Chrome checked 12 page states at 1366, 768, 375 and 320 CSS pixels. These included the landing, sign-in, error view, both dashboards, access-denied, catalog and details, two student registration states, administrator queue and request detail. Checked page overflow, headings, named checkboxes and scroll regions, table headers, sign-in tab order and a visible focus outline. Catalog and registration tables scrolled inside the page at narrow widths. Sampled foreground and background contrast ranged from 6.52:1 to 11.22:1 for text and status treatments. The sampled control border and focus outline exceeded 4.5:1. The checks did not include screen reader or full WCAG assessment.
+- Chrome exercised search and sort, detail back-link state, a mixed batch with a prerequisite failure, enrollment after approval, denial, canceling and confirming a drop, resubmission and withdrawal. The browser also submitted an empty catalog batch with page JavaScript disabled and received the server validation message.
+- Rehearsal used cached dependencies, a local PostgreSQL image with pulls disabled and a trusted certificate. Chrome used an unreachable proxy with loopback bypass and failed a known external HTTPS probe. Its application workflow requested five local static assets, all HTTP 200, with no external page requests. The rehearsal shell and app inherited invalid HTTP(S) proxy settings for external destinations. Host networking remained active, and this test did not simulate a machine-wide network outage or block software that ignores proxy settings.
+- The script created a unique review database, confirmed the connection through EF, applied three migrations and checked the five accounts, 18 offerings and other academic counts. The live database retained two expected rows at the end of the rehearsal. One was Dropped with approval metadata and the other was Withdrawn with no decision metadata. The PostgreSQL catalog showed the status check, all three registration foreign keys and the student/offering index. The test suite also verified duplicate prevention and constraint rejection.
+- The rehearsal process stopped, its database was removed and the development diagnostic reconnected to `student_registration`. Fingerprints matched across all 15 public tables. The owner records remained Pending at ID 1/version 1377 and ID 2/version 1378. No temporary test or review databases remained. The unrelated containers retained their original IDs and states.
+- HEAD and the local `origin/main` reference match `372782b`. Git ignores both local credential files, and a scan of modified and untracked release candidates found zero configured credential values. The Git whitespace check passed.
+
+### Repeat the M6 browser checks
+
+Run the [rehearsal script](DEMO.md#rehearse-in-a-disposable-database), follow the [presentation sequence](DEMO.md#presentation-sequence-1015-minutes), and check the same page states in the Chrome device toolbar at 1366, 768, 375 and 320 CSS pixels. Use Tab from the top of the login page and check the skip link, navigation, username and password focus. Scroll a registration table at 320 pixels. In the Chrome DevTools command menu, run **Disable JavaScript**, reload the catalog and submit an empty batch. Verify the server message, then re-enable JavaScript. Close the browser and press Enter in the rehearsal shell.
 
 ## M5 evidence - December 10, 2026
 
@@ -94,7 +106,7 @@ Use the existing demo passwords from the private file described in the [setup gu
 - The disposable database applied the existing migrations. EF reported zero pending model changes. The known NuGet timestamp certificate revocation warning remains deferred.
 - The development diagnostic connected to `student_registration`. Row counts and fingerprints matched across all 15 public tables before and after verification. The owner-created Spring 2027 requests for student1 (CSC 150) and student3 (CSC 410) retained their Pending statuses and original `xmin` values. No temporary test or rehearsal databases remained.
 
-Use the [M5 rehearsal](DEMO.md#m5-rehearsal-in-a-disposable-database) for the manual browser checks.
+Use the [disposable rehearsal](DEMO.md#rehearse-in-a-disposable-database) for the manual browser checks.
 
 ## M4 evidence - December 10, 2026
 
@@ -243,3 +255,26 @@ dotnet nuget verify "$HOME\.nuget\packages\newtonsoft.json\13.0.4\newtonsoft.jso
 - Minor visual and usability improvements were identified for M6.
 - M5 was reviewed and accepted by the owner.
 - The previously documented NuGet certificate revocation warning remains deferred.
+
+## Independent M6 owner verification - December 14, 2026
+
+- Independent verification took place December 11–14, 2026.
+- Both projects built successfully.
+- The independently reported automated regression run passed 85 of 85 tests, with no failures or skips, in 28.8 seconds. The M6 implementation evidence above records passing Debug and Release runs separately.
+- EF Core reported no pending model changes.
+- M6 source changes, security findings, requirements traceability and release documentation were reviewed.
+- The automated rehearsal script was independently executed successfully.
+- All three database migrations applied successfully to the disposable rehearsal database, and fictional accounts and academic records were initialized.
+- All Version 1.0 manual verification checklist items passed according to the owner.
+- Student and administrator registration workflows were verified through trusted local HTTPS, including mixed registration results, prerequisite enforcement, approval, denial, dropping, resubmission and withdrawal.
+- Updated styling, navigation, status indicators and registration feedback were visually reviewed.
+- Responsive layouts were reviewed at 1366, 768, 375 and 320 CSS pixels. Horizontal scrolling within narrow-screen tables was verified.
+- Keyboard navigation, visible focus and skip-link functionality were reviewed.
+- The owner reported successful functional operation without external internet connectivity while the rehearsal application was running.
+- The disposable rehearsal database was successfully removed and development database connectivity was restored.
+- Development table fingerprints matched the original baseline. Both original registrations remained Pending with unchanged row versions of 1377 and 1378.
+- No temporary registration test or review databases remained.
+- Both local credential files remained excluded from Git.
+- The previously documented Newtonsoft.Json timestamp certificate revocation warning remains unresolved.
+- Full screen-reader testing, comprehensive production security testing and disconnected cold-start verification remain outside the completed verification scope.
+- M6 and Version 1.0 were reviewed and accepted by the owner on December 14, 2026. The Git release checkpoint is a separate step.

@@ -3,14 +3,16 @@
 }
 <section class="academic-panel">
     <h1>Student dashboard</h1>
-    <div class="catalog-detail">
-        <h2>My Registrations</h2>
-        <p>View enrolled courses, pending requests and past registrations.</p>
-        <a class="btn btn-forest" asp-controller="MyRegistrations" asp-action="Index">My Registrations</a>
-    </div>
-    <div class="catalog-detail">
-        <h2>Course catalog</h2>
-        <p>Browse courses by semester and review credits, descriptions and prerequisites.</p>
-        <a class="btn btn-forest" asp-controller="CourseCatalog" asp-action="Index">Browse courses</a>
+    <div class="dashboard-cards">
+        <div class="catalog-detail">
+            <h2>My Registrations</h2>
+            <p>View enrolled courses, pending requests and past registrations.</p>
+            <a class="btn btn-forest" asp-controller="MyRegistrations" asp-action="Index">My Registrations</a>
+        </div>
+        <div class="catalog-detail">
+            <h2>Course catalog</h2>
+            <p>Browse courses by semester and review credits, descriptions and prerequisites.</p>
+            <a class="btn btn-forest" asp-controller="CourseCatalog" asp-action="Index">Browse courses</a>
+        </div>
     </div>
 </section>

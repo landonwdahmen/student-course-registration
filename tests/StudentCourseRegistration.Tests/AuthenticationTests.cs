@@ -118,7 +118,11 @@ public class AuthenticationTests(PostgresAuthFixture fixture)
     public async Task Login_WithoutTokenIsRejected()
     {
         using var client = fixture.CreateClient();
-        await GetAntiforgeryTokenAsync(client, Login);
+        using var page = await client.GetAsync(Login);
+        Assert.Contains(page.Headers.GetValues("Set-Cookie"), cookie =>
+            cookie.StartsWith(".AspNetCore.Antiforgery.", StringComparison.Ordinal)
+            && cookie.Contains("; secure", StringComparison.OrdinalIgnoreCase)
+            && cookie.Contains("; httponly", StringComparison.OrdinalIgnoreCase));
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["UserName"] = PostgresAuthFixture.Student,

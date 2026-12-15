@@ -10,13 +10,13 @@
         <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
         <div class="mb-3">
             <label asp-for="UserName" class="form-label"></label>
-            <input asp-for="UserName" class="form-control" autocomplete="username" />
-            <span asp-validation-for="UserName" class="form-error"></span>
+            <input asp-for="UserName" class="form-control" autocomplete="username" aria-describedby="username-error" />
+            <span asp-validation-for="UserName" id="username-error" class="form-error"></span>
         </div>
         <div class="mb-4">
             <label asp-for="Password" class="form-label"></label>
-            <input asp-for="Password" class="form-control" autocomplete="current-password" />
-            <span asp-validation-for="Password" class="form-error"></span>
+            <input asp-for="Password" class="form-control" autocomplete="current-password" aria-describedby="password-error" />
+            <span asp-validation-for="Password" id="password-error" class="form-error"></span>
         </div>
         <button class="btn btn-forest" type="submit">Sign in</button>
     </form>

@@ -2,7 +2,7 @@
 @foreach (var semester in Model.GroupBy(r => r.Semester))
 {
     <h3 class="h5 mt-3">@semester.Key.Label</h3>
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="@ViewData["RegistrationSection"], @semester.Key.Label">
         <table class="catalog-table registration-table" aria-label="@semester.Key.Label">
             <thead>
                 <tr>
@@ -29,8 +29,17 @@
                         </th>
                         <td>@row.Credits</td>
                         <td><span class="registration-status" data-status="@row.Status">@row.Status</span></td>
-                        <td>@row.RequestTime</td>
-                        <td>@(row.DecisionTime ?? "—")</td>
+                        <td><time datetime="@row.RequestedAtUtc.ToString("O")">@row.RequestTime</time></td>
+                        <td>
+                            @if (row.DecidedAtUtc is { } decidedAt)
+                            {
+                                <time datetime="@decidedAt.ToString("O")">@row.DecisionTime</time>
+                            }
+                            else
+                            {
+                                <span>—</span>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

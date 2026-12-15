@@ -42,6 +42,7 @@ public class AccountController(SignInManager<ApplicationUser> signInManager) : C
             return View(model);
         }
 
+        HttpContext.Session.Clear();
         return Url.IsLocalUrl(model.ReturnUrl) ? LocalRedirect(model.ReturnUrl!) : RedirectToDashboard();
     }
 
@@ -49,6 +50,7 @@ public class AccountController(SignInManager<ApplicationUser> signInManager) : C
     [HttpPost]
     public async Task<IActionResult> Logout()
     {
+        HttpContext.Session.Clear();
         await signInManager.SignOutAsync();
         return RedirectToAction("Index", "Home");
     }

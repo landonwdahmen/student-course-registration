@@ -2,9 +2,12 @@
 @{
     ViewData["Title"] = "Error";
 }
-<h1>We couldn't load this page.</h1>
-<p>Please try again later.</p>
-@if (Model.ShowRequestId)
-{
-    <p>Request ID <code>@Model.RequestId</code></p>
-}
+<section class="dashboard-panel">
+    <h1>We couldn't load this page</h1>
+    <p>Please try again later.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p>Request ID <code>@Model.RequestId</code></p>
+    }
+    <a class="btn btn-forest" asp-controller="Home" asp-action="Index">Return home</a>
+</section>

@@ -36,7 +36,7 @@
     }
     else
     {
-        <div class="table-responsive mt-3">
+        <div class="table-responsive mt-3" tabindex="0" role="region" aria-label="Registration request results">
             <table class="catalog-table registration-table">
                 <thead>
                     <tr>
@@ -54,7 +54,7 @@
                             <th scope="row">@row.StudentName</th>
                             <td><a asp-action="Details" asp-route-id="@row.Id">@row.Number @row.CourseName</a></td>
                             <td>@row.Semester.Label</td>
-                            <td>@row.RequestTime</td>
+                            <td><time datetime="@row.RequestedAtUtc.ToString("O")">@row.RequestTime</time></td>
                             <td><span class="registration-status" data-status="@row.Status">@row.Status</span></td>
                         </tr>
                     }

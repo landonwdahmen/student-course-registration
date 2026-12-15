@@ -8,6 +8,7 @@ using StudentCourseRegistration.Web.Services;
 namespace StudentCourseRegistration.Web.Controllers;
 
 [Authorize(Roles = RoleNames.Student)]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class CourseCatalogController(ICourseCatalog catalog, RegistrationService registration,
     UserManager<ApplicationUser> userManager) : Controller
 {
@@ -17,7 +18,7 @@ public class CourseCatalogController(ICourseCatalog catalog, RegistrationService
         var page = await catalog.BrowseAsync(query, cancellationToken);
         var options = await registration.GetOptionsAsync(userManager.GetUserId(User),
             page.Groups.SelectMany(g => g.Courses).ToList(), cancellationToken);
-        if (TempData["RegistrationFeedback"] is string feedback)
+        if (TempData["CatalogFeedback"] is string feedback)
             ViewData["RegistrationFeedback"] = JsonSerializer.Deserialize<RegistrationSubmission>(feedback);
         return View(page with { Registration = options });
     }
@@ -55,7 +56,7 @@ public class CourseCatalogController(ICourseCatalog catalog, RegistrationService
 
     private IActionResult CatalogWithFeedback(CatalogQuery query, RegistrationSubmission submission)
     {
-        TempData["RegistrationFeedback"] = JsonSerializer.Serialize(submission);
+        TempData["CatalogFeedback"] = JsonSerializer.Serialize(submission);
         return RedirectToAction(nameof(Index), new
         {
             search = query.Search is { Length: <= 120 } ? query.Search : null,

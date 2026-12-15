@@ -7,10 +7,14 @@
     }
     else
     {
+        var succeeded = Model.Outcomes.Count(outcome => outcome.Succeeded);
+        <p>@succeeded succeeded, @(Model.Outcomes.Count - succeeded) failed.</p>
         <ul class="mb-0">
             @foreach (var outcome in Model.Outcomes)
             {
-                <li class="@(outcome.Succeeded ? null : "registration-error")">@outcome.Message</li>
+                <li class="@(outcome.Succeeded ? null : "registration-error")">
+                    <strong>@(outcome.Succeeded ? "Success" : "Failed"):</strong> @outcome.Message
+                </li>
             }
         </ul>
     }

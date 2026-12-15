@@ -4,11 +4,11 @@
     var sections = new[]
     {
         (Title: "Enrolled courses", Status: (RegistrationStatus?)RegistrationStatus.Approved, Action: "Drop",
-            Button: "Drop selected courses", Empty: "You have no Approved courses."),
+            Button: "Drop selected courses", Empty: "You are not enrolled in any courses."),
         (Title: "Pending requests", Status: (RegistrationStatus?)RegistrationStatus.Pending, Action: "Withdraw",
-            Button: "Withdraw selected requests", Empty: "You have no Pending requests."),
+            Button: "Withdraw selected requests", Empty: "You have no pending requests."),
         (Title: "Past registrations", Status: (RegistrationStatus?)null, Action: "",
-            Button: "", Empty: "You have no Denied, Withdrawn or Dropped registrations.")
+            Button: "", Empty: "You have no past registrations.")
     };
 }
 <section class="academic-panel">
@@ -38,7 +38,7 @@
                 {
                     <form asp-action="@group.Action" method="post" data-registration-form
                           data-confirm="@($"{group.Button}?")">
-                        <partial name="_RegistrationRows" model="rows" view-data='new ViewDataDictionary(ViewData) { ["Selectable"] = true }' />
+                        <partial name="_RegistrationRows" model="rows" view-data='new ViewDataDictionary(ViewData) { ["Selectable"] = true, ["RegistrationSection"] = group.Title }' />
                         <div class="registration-actions">
                             <button type="submit" class="btn btn-forest">@group.Button</button>
                             <span data-selection-count aria-live="polite"></span>
@@ -47,7 +47,7 @@
                 }
                 else
                 {
-                    <partial name="_RegistrationRows" model="rows" />
+                    <partial name="_RegistrationRows" model="rows" view-data='new ViewDataDictionary(ViewData) { ["RegistrationSection"] = group.Title }' />
                 }
             </section>
         }

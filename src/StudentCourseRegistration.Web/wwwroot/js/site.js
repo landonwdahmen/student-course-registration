@@ -5,13 +5,17 @@ today.textContent = new Intl.DateTimeFormat("en-US", { dateStyle: "full" }).form
 
 for (const registrationForm of document.querySelectorAll("[data-registration-form]")) {
     const selectionCount = registrationForm.querySelector("[data-selection-count]");
-    const updateCount = () => {
+    const submitButton = registrationForm.querySelector('button[type="submit"]');
+    if (!selectionCount || !submitButton) continue;
+
+    const updateSelection = () => {
         const selected = registrationForm.querySelectorAll('input[type="checkbox"]:checked').length;
         selectionCount.textContent = `${selected} selected`;
+        submitButton.disabled = selected === 0;
     };
-    registrationForm.addEventListener("change", updateCount);
-    window.addEventListener("pageshow", updateCount);
-    updateCount();
+    registrationForm.addEventListener("change", updateSelection);
+    window.addEventListener("pageshow", updateSelection);
+    updateSelection();
 }
 
 document.addEventListener("submit", event => {

@@ -9,31 +9,22 @@ body {
 }
 .container { width: 90%; max-width: 1180px; }
 header {
-    padding: 1.5rem 0;
+    padding: 1rem 0;
     font-weight: 650;
     font-size: clamp(1rem, 2vw, 1.3rem);
     letter-spacing: -.035em;
     border-bottom: 1px solid #dcded5;
 }
-main { padding-block: clamp(2rem, 6vh, 6rem); }
-.eyebrow {
-    display: flex;
-    align-items: center;
-    gap: .9rem;
-    margin-bottom: 1.6rem;
-    font-size: .77rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .16em;
-    color: #34685e;
-}
-.eyebrow::before { content: ""; width: 2.2rem; height: 3px; background: #c68129; }
+main { padding-block: clamp(1.4rem, 4vh, 3rem); }
 h1 {
     font-family: Georgia, serif;
-    font-size: clamp(2.5rem, 6vw, 5.35rem);
+    font-size: clamp(2rem, 4.5vw, 3.45rem);
     letter-spacing: -.055em;
     line-height: 1.04;
+    margin-bottom: 1.25rem;
+    overflow-wrap: anywhere;
 }
+.welcome h1 { font-size: clamp(2rem, 6vw, 5.35rem); }
 .description {
     max-width: 26rem;
     margin: 1.7rem 0 0;
@@ -45,6 +36,7 @@ footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; col
 .site-brand, .site-nav a:not(.btn) { color: #133e39; }
 .site-brand { text-decoration: none; }
 .site-nav { font-size: .95rem; letter-spacing: normal; }
+.site-nav [aria-current] { font-weight: 750; text-decoration: underline; text-decoration-thickness: .18em; text-underline-offset: .28em; }
 .signed-in-user { color: #49625d; overflow-wrap: anywhere; }
 .btn-forest {
     --bs-btn-color: #fff;
@@ -56,6 +48,10 @@ footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; col
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: #26564e;
     --bs-btn-active-border-color: #26564e;
+    --bs-btn-disabled-color: #334c45;
+    --bs-btn-disabled-bg: #e6ebe3;
+    --bs-btn-disabled-border-color: #64776b;
+    --bs-btn-disabled-opacity: 1;
 }
 .btn-outline-forest {
     --bs-btn-color: #133e39;
@@ -67,10 +63,21 @@ footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; col
     --bs-btn-active-bg: #133e39;
     --bs-btn-active-border-color: #133e39;
 }
-.site-nav a:focus-visible, .site-brand:focus-visible, .btn:focus-visible, .form-control:focus-visible {
+:is(a, button, input, select, .table-responsive):focus-visible {
     outline: 2px solid #9b5d15;
     outline-offset: 3px;
 }
+.skip-link:focus {
+    position: absolute;
+    top: .5rem;
+    left: .5rem;
+    z-index: 1;
+    padding: .6rem;
+    background: #fffef9;
+    color: #133e39;
+}
+.form-control, .form-select, .form-check-input { border-color: #64776b; }
+.form-check-input:checked { background-color: #133e39; border-color: #133e39; }
 .account-panel, .dashboard-panel {
     border-top: 3px solid #c68129;
     padding-top: 1.5rem;
@@ -80,11 +87,8 @@ footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; col
 .form-error ul { padding-left: 1.25rem; }
 .validation-summary-valid { display: none; }
 
-.student-portal header { padding-block: .8rem; }
-.student-portal footer { padding-block: 1rem; }
-.student-portal main { padding-block: 2rem 3rem; }
-.academic-panel h1 { font-size: clamp(2rem, 4.5vw, 3.45rem); margin-bottom: 1.5rem; }
 .academic-panel h2 { font: 1.45rem Georgia, serif; }
+.dashboard-cards { display: grid; gap: 1rem; }
 .catalog-filters, .catalog-detail, .catalog-empty {
     padding: 1rem;
     border: 1px solid #dcded5;
@@ -109,10 +113,11 @@ footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; col
     text-align: left;
     vertical-align: top;
 }
-.catalog-table thead { background: #e9eee6; font-size: .9rem; }
+.catalog-table thead { background: #e9eee6; font-size: .9rem; white-space: nowrap; }
 .catalog-table tbody tr:nth-child(even) { background: #f4f5ef; }
 .academic-panel a:not(.btn) { color: #133e39; text-underline-offset: .18em; }
-.academic-panel :is(a, select, input):focus-visible { outline: 2px solid #9b5d15; outline-offset: 3px; }
+.catalog-detail h2:not(:first-child) { margin-top: 1.25rem; }
+.catalog-detail > :last-child { margin-bottom: 0; }
 .catalog-prerequisites { list-style: none; padding: 0; margin: 0; }
 .catalog-muted, .catalog-course-number { color: #49625d; }
 .catalog-course-number { font-weight: 700; margin: 1.25rem 0 .35rem; }
@@ -120,12 +125,14 @@ footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; col
 .catalog-detail dl { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-bottom: 0; }
 .catalog-detail dd { margin-bottom: 0; }
 .registration-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1rem; }
-.registration-feedback { background: #fffef9; border-left: 3px solid #c68129; padding: .85rem 1rem; margin-bottom: 1rem; }
+.registration-feedback { background: #fffef9; border-left: 3px solid #c68129; padding: .85rem 1rem; margin-block: 1rem; }
 .registration-error { color: #8c3825; }
-.catalog-course-choice { display: flex; align-items: baseline; gap: .4rem; }
-.catalog-course-choice > input { flex: 0 0 auto; }
-.catalog-registration-status { display: block; color: #49625d; font-weight: 650; }
+.catalog-course-choice { display: flex; align-items: flex-start; gap: .5rem; }
+.catalog-course-choice > input { flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin-block: .1rem 0; }
+.catalog-course-choice > div > * { margin-bottom: .2rem; }
+.catalog-course-choice > div > a { display: block; }
 .registration-table { min-width: 36rem; }
+.registration-table time, .registration-table .registration-status { white-space: nowrap; }
 .registration-status {
     display: inline-block;
     padding: .15rem .5rem;
@@ -138,25 +145,21 @@ footer { border-top: 1px solid #dcded5; padding: 1.5rem 0; font-size: .9rem; col
 .registration-status[data-status="Approved"] { background: #e9eee6; color: #244836; }
 .registration-status[data-status="Pending"] { background: #fbefcc; color: #654b15; }
 .registration-status[data-status="Denied"] { background: #f8e9e3; color: #783b31; }
+.registration-status[data-status="Withdrawn"] { background: #eceaf5; color: #4c4166; }
+.registration-status[data-status="Dropped"] { background: #e8eff1; color: #324c56; }
 
 @media (max-width: 900px) {
     .catalog-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
-    .student-portal main { width: 100%; padding-block: 1.35rem 2rem; }
+    .container { width: 100%; }
     .catalog-filters { grid-template-columns: 1fr; }
     .catalog-table th, .catalog-table td { padding: .5rem .3rem; font-size: .83rem; overflow-wrap: anywhere; }
-    .catalog-table { table-layout: fixed; }
-    .catalog-table thead th:nth-child(1) { width: 3.95rem; }
-    .catalog-table thead th:nth-child(3) { width: 3.5rem; }
-    .catalog-table thead th:nth-child(4) { width: 6rem; }
-    .registration-table { table-layout: auto; }
-    .registration-table thead th:nth-child(n) { width: auto; }
+    .catalog-table:not(.registration-table) { min-width: 29rem; }
 }
 
 @media (max-width: 991px) {
     .welcome { max-width: 34rem; margin: auto; }
     .intro { margin-bottom: 2rem; }
-    h1 { font-size: clamp(2rem, 10vw, 4.5rem); }
     .description { font-size: 1rem; }
 }

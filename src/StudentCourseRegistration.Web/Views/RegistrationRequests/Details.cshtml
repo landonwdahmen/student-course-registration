@@ -9,17 +9,20 @@
     <h1>@row.CourseName</h1>
     @if (TempData["DecisionFeedback"] is string feedback)
     {
-        <p role="status" class="registration-feedback @(TempData["DecisionSucceeded"] is true ? null : "registration-error")">@feedback</p>
+        var succeeded = TempData["DecisionSucceeded"] is true;
+        <p role="status" class="registration-feedback @(succeeded ? null : "registration-error")">
+            <strong>@(succeeded ? "Success" : "Failed"):</strong> @feedback
+        </p>
     }
     <div class="catalog-detail">
         <dl>
             <div><dt>Student</dt><dd>@row.StudentName</dd></div>
             <div><dt>Semester</dt><dd>@row.Semester.Label</dd></div>
             <div><dt>Status</dt><dd><span class="registration-status" data-status="@row.Status">@row.Status</span></dd></div>
-            <div><dt>Requested</dt><dd>@row.RequestTime</dd></div>
-            @if (row.DecisionTime is not null)
+            <div><dt>Requested</dt><dd><time datetime="@row.RequestedAtUtc.ToString("O")">@row.RequestTime</time></dd></div>
+            @if (row.DecidedAtUtc is { } decidedAt)
             {
-                <div><dt>Administrator decision</dt><dd>@row.DecisionTime by @row.DecidedBy</dd></div>
+                <div><dt>Administrator decision</dt><dd><time datetime="@decidedAt.ToString("O")">@row.DecisionTime</time> by @row.DecidedBy</dd></div>
             }
         </dl>
         <h2>Prerequisites</h2>

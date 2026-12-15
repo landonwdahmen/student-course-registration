@@ -1,5 +1,7 @@
 @{
     var isStudent = User.IsInRole(RoleNames.Student);
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var action = ViewContext.RouteData.Values["action"] as string;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -12,7 +14,8 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <script src="~/js/site.js" asp-append-version="true" defer></script>
 </head>
-<body class="@(isStudent ? "student-portal" : null)">
+<body>
+    <a class="visually-hidden-focusable skip-link" href="#main-content">Skip to main content</a>
     <header>
         <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
             <a class="site-brand d-flex align-items-center gap-3" asp-controller="Home" asp-action="Index">
@@ -24,14 +27,19 @@
                 {
                     @if (User.IsInRole(RoleNames.Administrator))
                     {
-                        <a asp-controller="AdministratorDashboard" asp-action="Index">Administrator dashboard</a>
-                        <a asp-controller="RegistrationRequests" asp-action="Index">Registration requests</a>
+                        <a asp-controller="AdministratorDashboard" asp-action="Index"
+                           aria-current="@(controller == "AdministratorDashboard" ? "page" : null)">Administrator dashboard</a>
+                        <a asp-controller="RegistrationRequests" asp-action="Index"
+                           aria-current="@(controller == "RegistrationRequests" ? (action == "Index" ? "page" : "true") : null)">Registration requests</a>
                     }
                     @if (isStudent)
                     {
-                        <a asp-controller="StudentDashboard" asp-action="Index">Student dashboard</a>
-                        <a asp-controller="CourseCatalog" asp-action="Index">Course catalog</a>
-                        <a asp-controller="MyRegistrations" asp-action="Index">My Registrations</a>
+                        <a asp-controller="StudentDashboard" asp-action="Index"
+                           aria-current="@(controller == "StudentDashboard" ? "page" : null)">Student dashboard</a>
+                        <a asp-controller="CourseCatalog" asp-action="Index"
+                           aria-current="@(controller == "CourseCatalog" ? (action == "Index" ? "page" : "true") : null)">Course catalog</a>
+                        <a asp-controller="MyRegistrations" asp-action="Index"
+                           aria-current="@(controller == "MyRegistrations" ? "page" : null)">My Registrations</a>
                     }
                     <span class="signed-in-user">@User.Identity.Name</span>
                     <form asp-controller="Account" asp-action="Logout" method="post">
@@ -40,12 +48,13 @@
                 }
                 else
                 {
-                    <a class="btn btn-forest" asp-controller="Account" asp-action="Login">Sign in</a>
+                    <a class="btn btn-forest" asp-controller="Account" asp-action="Login"
+                       aria-current="@(controller == "Account" && action == "Login" ? "page" : null)">Sign in</a>
                 }
             </nav>
         </div>
     </header>
-    <main class="container @(isStudent ? "mb-auto" : "my-auto")">
+    <main id="main-content" class="container mb-auto" tabindex="-1">
         @RenderBody()
     </main>
     <footer>

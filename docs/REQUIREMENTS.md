@@ -1,28 +1,24 @@
 # Version 1 requirements
 
-M2 implementation and verification are recorded in [TESTING.md](TESTING.md#m2-evidence---december-10-2026). M2 was reviewed and accepted by the owner on December 10, 2026.
+All 16 requirements were implemented and verified in the owner-approved M2–M5 milestones. M6 regression results are recorded in [Testing](TESTING.md#m6-evidence---december-11-2026). M6 and Version 1.0 were reviewed and accepted by the owner on December 14, 2026. See the [independent M6 owner verification](TESTING.md#independent-m6-owner-verification---december-14-2026).
 
-M3 was reviewed and accepted by the owner on December 10, 2026. See the [M3 verification evidence](TESTING.md#m3-evidence---december-10-2026).
+| ID | Requirement | Main implementation | Automated evidence | Manual evidence |
+|---|---|---|---|---|
+| R01 | Student login | [AccountController.cs](../src/StudentCourseRegistration.Web/Controllers/AccountController.cs) | [AuthenticationTests](../tests/StudentCourseRegistration.Tests/AuthenticationTests.cs) — valid and invalid credentials, logout | [M2 owner check](TESTING.md#independent-m2-owner-verification---december-10-2026) |
+| R02 | Request one or more available courses | [CourseCatalogController.cs](../src/StudentCourseRegistration.Web/Controllers/CourseCatalogController.cs) | [RegistrationTests](../tests/StudentCourseRegistration.Tests/RegistrationTests.cs) — details POST, mixed batch, request deduplication and concurrent inserts | [M4 owner check](TESTING.md#independent-m4-owner-verification---december-10-2026) |
+| R03 | Organize available courses by semester | [CourseCatalog.cs](../src/StudentCourseRegistration.Web/Services/CourseCatalog.cs) | [CourseCatalogTests](../tests/StudentCourseRegistration.Tests/CourseCatalogTests.cs) — available semesters, ordering and grouping | [M3 owner check](TESTING.md#independent-m3-owner-verification---december-10-2026) |
+| R04 | Search courses | [CourseCatalog.cs](../src/StudentCourseRegistration.Web/Services/CourseCatalog.cs) | [CourseCatalogTests](../tests/StudentCourseRegistration.Tests/CourseCatalogTests.cs) — case-insensitive number/name and combined filters | [M3 owner check](TESTING.md#independent-m3-owner-verification---december-10-2026) |
+| R05 | Sort courses | [CourseCatalog.cs](../src/StudentCourseRegistration.Web/Services/CourseCatalog.cs) | [CourseCatalogTests](../tests/StudentCourseRegistration.Tests/CourseCatalogTests.cs) — six name, number and semester sorts | [M3 owner check](TESTING.md#independent-m3-owner-verification---december-10-2026) |
+| R06 | Define course prerequisites | [ApplicationDbContext.cs](../src/StudentCourseRegistration.Web/Data/ApplicationDbContext.cs) | [AcademicDatabaseTests](../tests/StudentCourseRegistration.Tests/AcademicDatabaseTests.cs) — seed relationships, foreign keys and self-reference check | [M3 owner check](TESTING.md#independent-m3-owner-verification---december-10-2026) |
+| R07 | Verify prerequisite completions | [RegistrationService.cs](../src/StudentCourseRegistration.Web/Services/RegistrationService.cs) | [RegistrationTests](../tests/StudentCourseRegistration.Tests/RegistrationTests.cs) — all direct prerequisites complete by current UTC date | [M4 owner check](TESTING.md#independent-m4-owner-verification---december-10-2026) |
+| R08 | Prevent ineligible requests | [RegistrationService.cs](../src/StudentCourseRegistration.Web/Services/RegistrationService.cs) | [RegistrationTests](../tests/StudentCourseRegistration.Tests/RegistrationTests.cs) — missing, future-dated and same-batch prerequisites; expired offerings | [M4 owner check](TESTING.md#independent-m4-owner-verification---december-10-2026) |
+| R09 | Explain prerequisite failures | [CourseCatalogController.cs](../src/StudentCourseRegistration.Web/Controllers/CourseCatalogController.cs) | [RegistrationTests](../tests/StudentCourseRegistration.Tests/RegistrationTests.cs) — rendered missing-course numbers and full 20-item feedback | [M4 owner check](TESTING.md#independent-m4-owner-verification---december-10-2026) |
+| R10 | View registered courses | [MyRegistrationsController.cs](../src/StudentCourseRegistration.Web/Controllers/MyRegistrationsController.cs) | [RegistrationManagementTests](../tests/StudentCourseRegistration.Tests/RegistrationManagementTests.cs) — enrolled, pending and past sections with ownership isolation | [M5 owner check](TESTING.md#independent-m5-owner-verification---december-10-2026) |
+| R11 | Drop one or more courses | [MyRegistrationsController.cs](../src/StudentCourseRegistration.Web/Controllers/MyRegistrationsController.cs) | [RegistrationManagementTests](../tests/StudentCourseRegistration.Tests/RegistrationManagementTests.cs) — single and batch drops, partial outcomes and stale forms | [M5 owner check](TESTING.md#independent-m5-owner-verification---december-10-2026) |
+| R12 | Add additional courses | [CourseCatalogController.cs](../src/StudentCourseRegistration.Web/Controllers/CourseCatalogController.cs) | [RegistrationManagementTests](../tests/StudentCourseRegistration.Tests/RegistrationManagementTests.cs) — additional course and versioned resubmission from inactive states | [M5 owner check](TESTING.md#independent-m5-owner-verification---december-10-2026) |
+| R13 | Restrict administrator access | [Program.cs](../src/StudentCourseRegistration.Web/Program.cs) and [administrator endpoints](../src/StudentCourseRegistration.Web/Controllers/RegistrationRequestsController.cs) | [AuthenticationTests](../tests/StudentCourseRegistration.Tests/AuthenticationTests.cs) — role-specific dashboards and direct cross-role denials | [M2 owner check](TESTING.md#independent-m2-owner-verification---december-10-2026) |
+| R14 | View registration requests | [RegistrationRequestsController.cs](../src/StudentCourseRegistration.Web/Controllers/RegistrationRequestsController.cs) | [RegistrationManagementTests](../tests/StudentCourseRegistration.Tests/RegistrationManagementTests.cs) — queue filters, detail and prerequisite completion | [M5 owner check](TESTING.md#independent-m5-owner-verification---december-10-2026) |
+| R15 | Approve requests | [RegistrationRequestsController.cs](../src/StudentCourseRegistration.Web/Controllers/RegistrationRequestsController.cs) | [RegistrationManagementTests](../tests/StudentCourseRegistration.Tests/RegistrationManagementTests.cs) — approval records the decision and rechecks eligibility | [M5 owner check](TESTING.md#independent-m5-owner-verification---december-10-2026) |
+| R16 | Deny requests | [RegistrationRequestsController.cs](../src/StudentCourseRegistration.Web/Controllers/RegistrationRequestsController.cs) | [RegistrationManagementTests](../tests/StudentCourseRegistration.Tests/RegistrationManagementTests.cs) — denial records the decision and rejects stale updates | [M5 owner check](TESTING.md#independent-m5-owner-verification---december-10-2026) |
 
-M4 was reviewed and accepted by the owner on December 10, 2026. See the [M4 verification evidence](TESTING.md#m4-evidence---december-10-2026).
-
-M5 was reviewed and accepted by the owner on December 10, 2026. See the [M5 verification evidence](TESTING.md#m5-evidence---december-10-2026).
-
-| ID | Requirement | Status | Target |
-|---|---|---|---|
-| R01 | Students can log in. | Implemented and verified | M2 |
-| R02 | Students can register for one or more available courses. | Implemented and verified | M4 |
-| R03 | Organize available courses by semester. | Implemented and verified | M3 |
-| R04 | Students can search for courses. | Implemented and verified | M3 |
-| R05 | Students can sort by relevant columns such as name, number or semester. | Implemented and verified | M3 |
-| R06 | Courses can have prerequisites. | Implemented and verified | M3 |
-| R07 | Verify completed prerequisites before registration. | Implemented and verified | M4 |
-| R08 | Block registration when prerequisites are unmet. | Implemented and verified | M4 |
-| R09 | Explain prerequisite failures to students. | Implemented and verified | M4 |
-| R10 | Students can view currently registered courses. | Implemented and verified | M5 |
-| R11 | Students can drop one or more registered courses. | Implemented and verified | M5 |
-| R12 | Students can add additional courses. | Implemented and verified | M5 |
-| R13 | Administrators have appropriate administrative access. | Implemented and verified | M2 |
-| R14 | Administrators can view student registration requests. | Implemented and verified | M5 |
-| R15 | Administrators can approve requests. | Implemented and verified | M5 |
-| R16 | Administrators can deny requests. | Implemented and verified | M5 |
+The [registration tests](../tests/StudentCourseRegistration.Tests/RegistrationTests.cs) cover mixed outcomes and duplicate request races. The [management tests](../tests/StudentCourseRegistration.Tests/RegistrationManagementTests.cs) also cover withdrawal, resubmission, invalid transitions, versioned forms, simultaneous writes and antiforgery validation. The [lifecycle table](DATABASE.md#registration-lifecycle) lists allowed transitions.

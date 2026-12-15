@@ -41,3 +41,10 @@
 - Reuse RegistrationService and the M4 schema. Keep request creation by offering ID and use a separate versioned resubmission from course details. This prevents a replayed new-request form from reopening a registration.
 - Bind each action to a specific transition and enforce its allowed source status, student ownership or administrator role. Check the submitted `xmin` before deciding and handle EF optimistic concurrency conflicts during persistence. Save each student selection independently.
 - Use the registration row for current status and decision metadata. Keep the prior approval on a drop and clear the decision on resubmission. See the [registration lifecycle](DATABASE.md#registration-lifecycle).
+
+## M6 decisions
+
+- Store redirect feedback in in-memory session-backed TempData. A small secure session cookie replaces the potentially multi-cookie result payload while preserving POST/redirect/GET and independent row saves. The deployment target remains one local app process.
+- Use existing migrations for the rehearsal, with an independent database and read-only development fingerprints. Keep local CSS, system fonts and small progressive JavaScript enhancements.
+- Keep the PostgreSQL 16.16 image already installed. Upstream lists 16.16 as the supported current minor version for PostgreSQL 16 on December 11, 2026. Its notes include security fixes and post-upgrade index guidance. The project moved to this version before creating the application schema. This check covers PostgreSQL upstream advisories. [Version policy](https://www.postgresql.org/support/versioning/) [16.16 release notes](https://www.postgresql.org/docs/release/16.16/)
+- Keep the existing package versions after an audited restore and direct/transitive check. The Newtonsoft.Json 13.0.4 package verification exited 0 with a warning about the author timestamp revocation endpoint. Keep the warning open. See [M6 verification](TESTING.md#m6-evidence---december-11-2026).

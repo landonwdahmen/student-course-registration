@@ -300,8 +300,8 @@ public partial class RegistrationTests
         }
 
         var empty = await student.GetStringAsync(Mine);
-        Assert.Contains("You have no Approved courses.", empty);
-        Assert.Contains("You have no Pending requests.", empty);
+        Assert.Contains("You are not enrolled in any courses.", empty);
+        Assert.Contains("You have no pending requests.", empty);
         using var selection = await PostFormAsync(student, $"{Mine}/Drop", Mine, []);
         Assert.Contains("Select at least one registration.", await ReadRedirectAsync(student, selection));
     }
