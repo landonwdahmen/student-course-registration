@@ -7,6 +7,7 @@ using StudentCourseRegistration.Web.Services;
 
 namespace StudentCourseRegistration.Web.Controllers;
 
+/// <summary>Shows a student's own registrations and handles versioned drop and withdrawal forms.</summary>
 [Authorize(Roles = RoleNames.Student)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class MyRegistrationsController(RegistrationService registrations, UserManager<ApplicationUser> users) : Controller

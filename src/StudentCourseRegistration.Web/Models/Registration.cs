@@ -9,6 +9,7 @@ public enum RegistrationStatus
     Dropped = 5
 }
 
+/// <summary>Stores the current request or enrollment state for one student and offering, including decision metadata.</summary>
 public class Registration
 {
     public int Id { get; set; }

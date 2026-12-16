@@ -1,5 +1,6 @@
 namespace StudentCourseRegistration.Web.Models;
 
+/// <summary>Associates a course with a semester. Registration targets this offering so the same course can recur.</summary>
 public class CourseOffering
 {
     public int Id { get; set; }

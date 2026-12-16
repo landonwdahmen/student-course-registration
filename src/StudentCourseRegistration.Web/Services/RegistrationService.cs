@@ -5,6 +5,7 @@ using StudentCourseRegistration.Web.Models;
 
 namespace StudentCourseRegistration.Web.Services;
 
+/// <summary>Applies ownership, eligibility and lifecycle rules for both MVC and API registration operations.</summary>
 public class RegistrationService(ApplicationDbContext db, TimeProvider clock)
 {
     public const int MaxOfferings = 20;
@@ -262,6 +263,7 @@ public class RegistrationService(ApplicationDbContext db, TimeProvider clock)
         }
         catch (DbUpdateConcurrencyException)
         {
+            // Another write changed xmin after the version check. Detach the stale row before the next batch item.
             db.Entry(registration).State = EntityState.Detached;
             return new RegistrationOutcome(registration.Id, Stale);
         }
@@ -293,6 +295,7 @@ public class RegistrationService(ApplicationDbContext db, TimeProvider clock)
         => db.Students.Where(s => s.ApplicationUserId == userId).Select(s => (int?)s.Id)
             .SingleOrDefaultAsync(cancellationToken);
 
+    // Read the current student's academic history only. Registrations and future-dated completions confer no credit.
     private async Task<HashSet<int>> CompletedAsync(int studentId, DateOnly today, CancellationToken cancellationToken)
         => (await db.CourseCompletions.Where(c => c.StudentId == studentId && c.CompletedOn <= today)
             .Select(c => c.CourseId).ToListAsync(cancellationToken)).ToHashSet();

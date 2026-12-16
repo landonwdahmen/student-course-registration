@@ -1,5 +1,75 @@
 # Verification
 
+## M8 evidence - December 16, 2026
+
+The owner approved Version 2.0 for local demonstration on December 16, 2026. See the [automated results](#automated-and-dependency-results), [browser checks](#browser-and-offline-results), [data and tag checks](#data-and-tag-results) and [independent M8 owner verification](#independent-m8-owner-verification---december-16-2026).
+
+### Owner verification commands
+
+Run in PowerShell from the [extracted repository root](../README.md#local-setup-in-powershell). Complete the initial setup first if the local PostgreSQL service and HTTPS certificate are new.
+
+```powershell
+dotnet dev-certs https --trust
+dotnet dev-certs https --check --trust
+dotnet tool restore
+dotnet restore StudentCourseRegistration.slnx --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all
+dotnet package list --project StudentCourseRegistration.slnx --vulnerable --include-transitive --no-restore
+.\scripts\Set-LocalDatabase.ps1
+docker compose -p student-registration up -d --wait --pull never postgres
+dotnet build StudentCourseRegistration.slnx --no-restore -c Debug
+dotnet test StudentCourseRegistration.slnx --no-build -c Debug
+dotnet build StudentCourseRegistration.slnx --no-restore -c Release
+dotnet test StudentCourseRegistration.slnx --no-build -c Release
+dotnet ef migrations has-pending-model-changes --project src/StudentCourseRegistration.Web --no-build
+dotnet nuget verify "$HOME\.nuget\packages\newtonsoft.json\13.0.4\newtonsoft.json.13.0.4.nupkg" --all
+```
+
+Run these additional checks in a Git checkout that includes the Version 1.0 tag. Skip this block when reviewing a source ZIP, which omits Git history and tags.
+
+```powershell
+git diff --check
+git status --short
+git check-ignore -v .env .local/demo-accounts.json
+git cat-file -t v1.0.0
+git rev-parse 'v1.0.0^{commit}'
+```
+
+Use the [Version 2.0 rehearsal](DEMO.md#version-20-rehearsal) for the visual and state-changing checks. With the app stopped, run `.\scripts\Start-RegistrationRehearsal.ps1`, then use this checklist.
+
+1. Sign in as `student1`, filter Fall 2027 for `software` and sort by name descending. Compare the seeded CSC 410 indicators for `student3` and `student4`. Check desktop, tablet and mobile widths, tab visibility and table scrolling.
+2. As `student1`, request CSC 150 and CSC 250 together in Spring 2027. Verify one success and one missing-prerequisite failure. Switch DevTools to Offline and try a search and a submission. Restore connectivity, review My Registrations and reload. Verify that no POST retries automatically.
+3. Disable JavaScript, reload the catalog, filter for Spring 2027 ENGL 101 and submit it. Verify the MVC redirect and fresh feedback. Restore JavaScript, approve CSC 150 as `admin`, then drop it as `student1`. Compare the dashboard totals and role access.
+4. With the local image and build cached, keep localhost reachable while external browser requests are blocked and check layout, images and scripts. Stop the rehearsal by pressing Enter and confirm its cleanup and development fingerprint messages.
+
+Confirm the final read-only database and cleanup checks:
+
+```powershell
+@'
+SELECT "Id", "Status", xmin::text FROM "Registrations" ORDER BY "Id";
+'@ | docker compose -p student-registration exec -T postgres psql -X -v ON_ERROR_STOP=1 -U registration -d student_registration
+docker compose -p student-registration exec -T postgres psql -X -v ON_ERROR_STOP=1 -U registration -d postgres -c "SELECT datname FROM pg_database WHERE datname ~ '^registration_(test|review)_[0-9a-f]{32}$';"
+```
+
+### Automated and dependency results
+
+- Debug and Release each built with zero warnings and errors and passed all 91 tests with zero failures or skips. The mixed-registration test now also checks MVC counts, academic history guidance and one-time display of the redirected feedback. Coverage includes all 16 original requirements, authentication and role authorization, student ownership, antiforgery, independent batch outcomes, duplicate INSERT races and optimistic concurrency on updates. EF reported no pending model changes.
+- Audited restore and the vulnerable-package query completed successfully. The configured sources reported no vulnerable direct or transitive packages.
+- The owner's Newtonsoft.Json 13.0.4 verification exited 0 with NU3018, a signing-certificate chain warning, and NU3028, a timestamp-certificate chain warning, when revocation services were unreachable. The M8 run exited 0 and reproduced NU3028 for the author timestamp with revocation status unknown. Certificate revocation remains unconfirmed. Signature and revocation verification settings were retained. [NU3018](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu3018) · [NU3028](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu3028)
+- A source-only copy in a new temporary directory containing spaces restored the EF tool and dependencies and built successfully. Running the database configuration script from its `src` directory generated the ignored `.env` in the source root. The primary rehearsal separately verified migration, seeding and app startup using the already installed PostgreSQL service.
+
+### Browser and offline results
+
+- Headless Chrome over trusted localhost HTTPS exercised sign-in, Fall search and sort, the single empty state, a mixed Fetch submission with focus on its summary, expired-session recovery, MVC filtering and submission with page scripts disabled, administrator approval, student drop, and separate CSC 410 indicators for `student3` and `student4`.
+- The catalog and student dashboard fit 1440, 768 and 390 CSS pixels without page-level horizontal overflow. The check also exercised keyboard focus and verified that the catalog's scroll regions remain keyboard-focusable.
+- Blocking non-local browser requests still allowed the rehearsal workflow. Simulated network loss retained prior filter results, marked a write unconfirmed and left submission locked even after a later successful filter. The browser issued one POST for that attempt. Trusted HTTPS returned 200 for the landing and sign-in pages, both stylesheets, both scripts and both demo images. HTTP redirected to HTTPS with 307.
+- A fresh Docker host, physical mobile devices, assistive technology and a host-wide network disconnect were outside this run. Browser isolation used an external request block with localhost reachable, plus simulated offline mode for catalog error recovery.
+
+### Data and tag results
+
+- The rehearsal stopped its web process, dropped its disposable database and reconnected to `student_registration`. All development table fingerprints and registration row versions matched before and after. ID 1 remained Pending at `xmin` 1377, and ID 2 remained Pending at `xmin` 1378.
+- The final PostgreSQL inventory returned zero matching test or rehearsal databases. Verification used the existing `student-registration` service and volume.
+- The annotated `v1.0.0` tag object is `bee317f84dea1b54a1b81f444b5c84f9dbb83cbb` and still resolves to the accepted commit `fb5a15627416622a8b0ccf71b8a84f2caaebb25c`.
+
 ## M7 evidence - December 14, 2026
 
 The starting worktree was clean. The annotated `v1.0.0` tag and HEAD resolved to `fb5a15627416622a8b0ccf71b8a84f2caaebb25c`. The repository's already healthy PostgreSQL 16.16 service occupied `127.0.0.1:5435`.
@@ -7,7 +77,6 @@ The starting worktree was clean. The annotated `v1.0.0` tag and HEAD resolved to
 Run these checks from the repository root in PowerShell. Run the [disposable browser rehearsal](DEMO.md#version-20-rehearsal) separately from the automated tests.
 
 ```powershell
-Set-Location C:\Dev\Projects\student-course-registration
 git status --short
 git cat-file -t v1.0.0
 git rev-parse HEAD 'v1.0.0^{}'
@@ -329,3 +398,29 @@ dotnet nuget verify "$HOME\.nuget\packages\newtonsoft.json\13.0.4\newtonsoft.jso
 - Newtonsoft.Json 13.0.4 signature verification returned exit code 0.
 - NU3018 and NU3028 certificate revocation warnings remain unresolved because the revocation servers could not be reached.
 - M7 was reviewed and accepted by the owner.
+
+## Independent M8 owner verification - December 16, 2026
+
+The owner approved M8 and Version 2.0 for local demonstration and independent technical review on December 16, 2026.
+
+### Test and repository checks
+
+- The owner's recorded run passed 91 of 91 tests in 34.6 seconds with no failures or skips. The [automated results](#automated-and-dependency-results) record the separate Debug and Release runs.
+- EF Core reported no pending model changes. The configured NuGet sources reported no known vulnerable direct or transitive packages for either project. The previously recorded Newtonsoft.Json 13.0.4 certificate revocation warnings (NU3018 and NU3028) remain unresolved.
+- `git diff --check` reported no whitespace issues. Git ignored `.env` and `.local/demo-accounts.json`. The annotated `v1.0.0` tag still resolved to `fb5a15627416622a8b0ccf71b8a84f2caaebb25c`.
+
+### Spring 2027 browser rehearsal
+
+The owner reviewed the student dashboard, catalog guidance and registration results in a disposable database using the fictional `student1` and `admin` accounts.
+
+| Scenario | Observed result |
+|---|---|
+| Mixed course request | The catalog reported one success and one failure. CSC 150 became Pending. CSC 250 was blocked because CSC 150 had not been completed. |
+| Simulated connection loss | DevTools showed one failed ENGL 101 submission. The catalog disabled further submissions and directed the student to check **My Registrations**. After connectivity returned, no ENGL 101 request appeared from that attempt. |
+| JavaScript disabled | The student requested MATH 123 (Calculus I) and withdrew the pending request using the MVC forms. |
+| Administrator decisions | The administrator approved CSC 150 and denied a later ENGL 101 request. The student's enrolled and past registration sections reflected both decisions. |
+| Student follow-up | The student dropped CSC 150, resubmitted ENGL 101 and withdrew it. No enrolled courses or pending requests remained. Past registrations showed CSC 150 as Dropped and both ENGL 101 and MATH 123 as Withdrawn. |
+
+### Rehearsal cleanup
+
+Before the rehearsal, development registrations 1 and 2 were Pending with `xmin` values 1377 and 1378, respectively. The rehearsal script removed the disposable database, reconnected to `student_registration` and confirmed that the development table fingerprints and registration versions matched the baseline.

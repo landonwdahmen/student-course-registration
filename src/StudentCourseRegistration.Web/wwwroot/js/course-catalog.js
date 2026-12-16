@@ -1,9 +1,11 @@
+// Enhance the existing GET and POST forms while preserving their MVC actions.
 const catalogPanel = document.querySelector("[data-catalog-api]");
 const filterForm = catalogPanel.querySelector("[data-catalog-filters]");
 const registrationForm = catalogPanel.querySelector("[data-catalog-registration]");
 const results = catalogPanel.querySelector("[data-catalog-results]");
 const statusMessage = catalogPanel.querySelector("[data-catalog-status]");
 const feedback = catalogPanel.querySelector("[data-catalog-feedback]");
+const recovery = catalogPanel.querySelector("[data-catalog-recovery]");
 const requestButton = registrationForm.querySelector('button[type="submit"]');
 const selectionCount = registrationForm.querySelector("[data-selection-count]");
 const token = registrationForm.elements.__RequestVerificationToken.value;
@@ -14,6 +16,7 @@ let needsRefresh = false;
 
 function element(tag, text, className) {
     const node = document.createElement(tag);
+    // Render response strings as text so they cannot become executable markup.
     if (text !== undefined) node.textContent = text;
     if (className) node.className = className;
     return node;
@@ -101,16 +104,16 @@ function updateSelection() {
     requestButton.disabled = Boolean(currentSearch) || submitting || needsRefresh || count === 0 || count > maxOfferings;
 }
 
-async function readJson(response) {
-    if (response.status === 401) throw new Error("Your session expired. Sign in again and reopen the catalog.");
-    if (response.status === 403) throw new Error("This action requires a student account.");
-    if (response.status === 400) throw new Error("The request was invalid. Refresh the page and try again.");
-    if (!response.ok) throw new Error("The server could not complete this request.");
-    return response.json();
+function rejectionMessage(status) {
+    if (status === 401) return "Your sign-in has expired. Sign in again and reopen the catalog.";
+    if (status === 403) return "This action requires a student account. Sign in as a student and reopen the catalog.";
+    if (status === 400) return "The request could not be accepted. Reload the catalog before trying again.";
+    return "The server could not complete this request.";
 }
 
 async function searchCatalog(parameters) {
     if (submitting) return;
+    // A slow response for an older search must never replace newer results.
     currentSearch?.abort();
     const search = new AbortController();
     currentSearch = search;
@@ -122,12 +125,19 @@ async function searchCatalog(parameters) {
         const url = new URL(catalogPanel.dataset.catalogApi, location.origin);
         url.search = parameters;
         const response = await fetch(url, { mode: "same-origin", signal: search.signal });
-        const page = await readJson(response);
+        const page = response.ok ? await response.json() : null;
         if (currentSearch !== search) return;
+        if (!page) {
+            statusMessage.textContent = rejectionMessage(response.status);
+            if (response.status === 401 || response.status === 403) {
+                needsRefresh = true;
+                recovery.hidden = false;
+            }
+            return;
+        }
         renderCatalog(page);
-        statusMessage.textContent = page.groups.length === 0 ? "No matching courses." : "Course results updated.";
+        statusMessage.textContent = page.groups.length === 0 ? "" : "Course results updated.";
         feedback.replaceChildren();
-        needsRefresh = false;
 
         const pageUrl = new URL(filterForm.action);
         for (const [key, value] of Object.entries(page.filters)) {
@@ -161,6 +171,33 @@ filterForm.querySelector("a").addEventListener("click", event => {
 });
 window.addEventListener("popstate", () => location.reload());
 
+function showOutcomes(outcomes) {
+    const section = element("section", undefined, "registration-feedback");
+    const heading = element("h2", "Registration results");
+    heading.id = "registration-results";
+    heading.tabIndex = -1;
+    section.setAttribute("aria-labelledby", heading.id);
+    const succeeded = outcomes.filter(outcome => outcome.succeeded).length;
+    const summary = element("p", `${succeeded} succeeded, ${outcomes.length - succeeded} failed.`);
+    summary.id = "registration-summary";
+    heading.setAttribute("aria-describedby", summary.id);
+    const messages = element("ul", undefined, "mb-0");
+    for (const outcome of outcomes) {
+        const message = element("li", undefined, outcome.succeeded ? undefined : "registration-error");
+        message.append(element("strong", outcome.succeeded ? "Success:" : "Failed:"), ` ${outcome.message}`);
+        messages.append(message);
+        if (outcome.succeeded) {
+            const row = results.querySelector(`tr[data-offering-id="${outcome.offeringId}"]`);
+            const choice = row.querySelector(".catalog-course-choice");
+            choice.querySelector("input").remove();
+            choice.querySelector("div").append(registrationStatus(outcome.status));
+        }
+    }
+    section.append(heading, summary, messages);
+    feedback.replaceChildren(section);
+    heading.focus();
+}
+
 registrationForm.addEventListener("change", updateSelection);
 window.addEventListener("pageshow", updateSelection);
 registrationForm.addEventListener("submit", async event => {
@@ -172,34 +209,28 @@ registrationForm.addEventListener("submit", async event => {
     feedback.replaceChildren();
     statusMessage.textContent = "Submitting registration requests…";
 
-    let response;
     try {
-        response = await fetch(catalogPanel.dataset.registrationApi, {
+        const response = await fetch(catalogPanel.dataset.registrationApi, {
             method: "POST",
             mode: "same-origin",
             headers: { "Content-Type": "application/json", "RequestVerificationToken": token },
             body: JSON.stringify({ offeringIds })
         });
-        const { outcomes } = await readJson(response);
-        const messages = element("ul");
-        for (const outcome of outcomes) {
-            messages.append(element("li", outcome.message, outcome.succeeded ? undefined : "registration-error"));
-            if (outcome.succeeded) {
-                const row = results.querySelector(`tr[data-offering-id="${outcome.offeringId}"]`);
-                const choice = row.querySelector(".catalog-course-choice");
-                choice.querySelector("input").remove();
-                choice.querySelector("div").append(registrationStatus(outcome.status));
-            }
-        }
-        feedback.replaceChildren(messages);
-        statusMessage.textContent = "Registration results are available.";
-    } catch (error) {
-        if (!response || response.ok || response.status >= 500) {
-            needsRefresh = true;
-            statusMessage.textContent = "The submission could not be confirmed. Check My Registrations before trying again.";
+        if (response.status >= 500) throw new Error("Unconfirmed submission");
+        if (response.ok) {
+            const { outcomes } = await response.json();
+            statusMessage.textContent = "";
+            showOutcomes(outcomes);
         } else {
-            statusMessage.textContent = error.message;
+            statusMessage.textContent = rejectionMessage(response.status);
+            needsRefresh = [400, 401, 403].includes(response.status);
+            recovery.hidden = !needsRefresh;
         }
+    } catch {
+        // A disconnected browser cannot know which outcomes PostgreSQL already saved.
+        needsRefresh = true;
+        recovery.hidden = false;
+        statusMessage.textContent = "The submission could not be confirmed.";
     } finally {
         submitting = false;
         updateSelection();

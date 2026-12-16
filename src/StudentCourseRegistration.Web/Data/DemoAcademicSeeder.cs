@@ -3,6 +3,7 @@ using StudentCourseRegistration.Web.Models;
 
 namespace StudentCourseRegistration.Web.Data;
 
+/// <summary>Adds the fictional catalog and historical course completions without duplicating existing academic rows.</summary>
 internal static class DemoAcademicSeeder
 {
     public static async Task SeedAsync(ApplicationDbContext db, IReadOnlyDictionary<string, string> studentUserIds)

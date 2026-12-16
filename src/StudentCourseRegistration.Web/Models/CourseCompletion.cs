@@ -1,5 +1,6 @@
 namespace StudentCourseRegistration.Web.Models;
 
+/// <summary>Records when a student completed a course. Eligibility uses this date and course ID.</summary>
 public class CourseCompletion
 {
     public int StudentId { get; set; }

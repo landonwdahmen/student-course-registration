@@ -7,6 +7,7 @@ using StudentCourseRegistration.Web.Services;
 
 namespace StudentCourseRegistration.Web.Controllers;
 
+/// <summary>Renders the catalog and accepts standard forms so registration works without JavaScript.</summary>
 [Authorize(Roles = RoleNames.Student)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class CourseCatalogController(ICourseCatalog catalog, RegistrationService registration,
@@ -56,6 +57,7 @@ public class CourseCatalogController(ICourseCatalog catalog, RegistrationService
 
     private IActionResult CatalogWithFeedback(CatalogQuery query, RegistrationSubmission submission)
     {
+        // Redirect to a GET so refreshing the browser cannot repeat the registration POST.
         TempData["CatalogFeedback"] = JsonSerializer.Serialize(submission);
         return RedirectToAction(nameof(Index), new
         {

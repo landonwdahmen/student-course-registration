@@ -10,7 +10,7 @@
 | M5 | Complete | Students manage registrations and administrators review and decide requests. |
 | M6 | Complete | All 16 requirements verified, security reviewed and local Version 1.0 prepared. |
 | M7 | Complete | Same-origin JSON API, progressively enhanced catalog, dashboard summaries and verified technical comparisons. |
-| M8 | Conditional | Regression checks pass for Version 2.0 release. |
+| M8 | Complete | Version 2.0 passed regression testing and owner review for local demonstration. |
 | M9 | Planned | Rehearse the demo and technical walkthrough. |
 
 ## M1 review gate
@@ -40,3 +40,9 @@ Review the [requirements matrix](REQUIREMENTS.md), [verification evidence](TESTI
 ## M7 review gate
 
 Owner authorized development on December 14, 2026. Review the [API contract](API.md), [technical comparisons](TECHNICAL-COMPARISONS.md), [M7 test evidence](TESTING.md#m7-evidence---december-14-2026) and [browser rehearsal](DEMO.md#version-20-rehearsal). Owner approved M7 on December 16, 2026.
+
+## M8 review gate
+
+The owner approved M8 and Version 2.0 on December 16, 2026, for local demonstration and independent technical review. All 91 tests passed in both Debug and Release. The owner also rehearsed the registration workflow in a disposable database and confirmed that the development data was unchanged.
+
+See the [M8 regression results](TESTING.md#m8-evidence---december-16-2026), [independent owner verification](TESTING.md#independent-m8-owner-verification---december-16-2026) and [Version 2.0 release notes](RELEASE-NOTES.md). M9 remains planned.

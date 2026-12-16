@@ -135,6 +135,9 @@ public partial class RegistrationTests
         using var mvc = await PostAsync(otherClient, ids.Select(id => id.ToString()), Catalog);
         var html = await ReadRedirectAsync(otherClient, mvc);
         Assert.All(outcomes, outcome => Assert.Contains(outcome.Message, html));
+        Assert.Contains("1 succeeded, 2 failed.", html);
+        Assert.Contains("academic record shows them as completed", html);
+        Assert.DoesNotContain("Registration results", await otherClient.GetStringAsync(Catalog));
 
         using var repeat = await ApiPostAsync(client, RegistrationApi, $$"""{"offeringIds":[{{eligible}}]}""", token);
         var duplicate = Assert.Single(await ReadOutcomesAsync(repeat));

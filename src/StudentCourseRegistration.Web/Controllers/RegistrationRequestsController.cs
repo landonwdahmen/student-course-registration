@@ -6,6 +6,7 @@ using StudentCourseRegistration.Web.Services;
 
 namespace StudentCourseRegistration.Web.Controllers;
 
+/// <summary>Lets administrators review prerequisite evidence and make versioned decisions on pending requests.</summary>
 [Authorize(Roles = RoleNames.Administrator)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class RegistrationRequestsController(RegistrationService registrations, UserManager<ApplicationUser> users) : Controller

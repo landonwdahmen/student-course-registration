@@ -20,6 +20,8 @@ Registration foreign keys use restricted deletes. Separate indexes cover offerin
 
 The [rehearsal](DEMO.md) uses a separately named database on this same loopback service. Its script applies the existing migrations to the disposable database and uses read-only queries to compare development table contents and registration row versions before and after the run.
 
+The fictional seed writes historical `CourseCompletion` rows dated before Spring 2027. It adds missing rows and leaves existing history intact. The account-to-course mapping is listed in the [demo account reference](DEMO.md#fictional-demo-accounts).
+
 ## Registration lifecycle
 
 | From | To | Actor |

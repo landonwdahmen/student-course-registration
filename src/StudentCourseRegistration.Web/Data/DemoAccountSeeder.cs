@@ -4,6 +4,7 @@ using StudentCourseRegistration.Web.Models;
 
 namespace StudentCourseRegistration.Web.Data;
 
+/// <summary>Creates or verifies fictional users and role memberships before seeding their academic records.</summary>
 internal static class DemoAccountSeeder
 {
     public static async Task SeedAsync(IServiceProvider services, IConfiguration configuration)

@@ -15,10 +15,14 @@
          data-registration-api="@Url.Action("Create", "RegistrationsApi")"
          data-max-offerings="@StudentCourseRegistration.Web.Services.RegistrationService.MaxOfferings">
     <h1>Course catalog</h1>
-    @if (ViewData["RegistrationFeedback"] is RegistrationSubmission feedback)
-    {
-        <partial name="_RegistrationFeedback" model="feedback" />
-    }
+    <p class="catalog-muted">Prerequisites count when your academic record shows them as completed.
+        Pending requests and approved registrations do not count as completions.</p>
+    <div data-catalog-feedback>
+        @if (ViewData["RegistrationFeedback"] is RegistrationSubmission feedback)
+        {
+            <partial name="_RegistrationFeedback" model="feedback" />
+        }
+    </div>
     <form class="catalog-filters" asp-action="Index" method="get" role="search" aria-label="Filter course catalog"
           data-catalog-filters>
         <div>
@@ -51,7 +55,10 @@
     </form>
 
     <p role="status" data-catalog-status></p>
-    <div aria-live="polite" data-catalog-feedback></div>
+    <p data-catalog-recovery hidden>
+        <a asp-controller="MyRegistrations" asp-action="Index">Check My Registrations</a>
+        before reloading the catalog and submitting again.
+    </p>
     <form asp-action="RequestRegistration" method="post" data-catalog-registration>
             <partial name="_CatalogQueryFields" model="Model.Query" />
             <div data-catalog-actions hidden="@(Model.Groups.Count == 0)">

@@ -1,3 +1,4 @@
+// Application entry point for the web host and local database commands.
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using StudentCourseRegistration.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Validate unsafe MVC and API requests centrally. Session-backed TempData holds full batch feedback across redirects.
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
     .AddSessionStateTempDataProvider()
@@ -21,6 +23,7 @@ builder.Services.AddSession(options =>
 builder.Services.AddAntiforgery(options =>
 {
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    // Razor forms send a field; Fetch carries that request token in this header.
     options.HeaderName = "RequestVerificationToken";
 });
 builder.Services.AddProblemDetails();
@@ -39,6 +42,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 builder.Services.AddAuthorization();
+// Request-scoped services share one DbContext. Tests can replace the clock to freeze catalog availability.
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICourseCatalog, CourseCatalog>();
 builder.Services.AddScoped<RegistrationService>();
@@ -74,6 +78,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// API clients receive problem responses; personal catalog and registration responses are never cached.
 app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"), api =>
 {
     api.UseExceptionHandler(new ExceptionHandlerOptions
@@ -91,6 +96,7 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"), api =>
 });
 app.UseHttpsRedirection();
 app.UseRouting();
+// Route selection exposes endpoint metadata; authentication must establish the user before authorization runs.
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseSession();

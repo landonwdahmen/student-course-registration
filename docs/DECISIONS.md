@@ -1,3 +1,9 @@
+# M8 decisions
+
+- Use the existing per-offering messages in both catalog paths. The enhanced catalog derives its counts from the JSON outcomes and moves keyboard focus to the result heading. MVC renders the same summary on its redirected GET.
+- A disconnected POST can already have committed some of its writes. Require a full catalog reload after an unconfirmed response and give the student a link to inspect the saved registrations. Search stays available because its GET reads data.
+- Keep the academic seed, schema and Compose resources intact. Document the current fictional histories and verify changes using disposable databases. Keep installation commands relative to the extracted root and use the scripts' existing `$PSScriptRoot` paths.
+
 # M1 decisions
 
 - Use the SDK's XML .slnx format for a readable list of projects. global.json selects SDK 10.0.404 with latestPatch, allowing servicing updates within 10.0.4xx. No SDK or runtime changes.

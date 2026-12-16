@@ -7,7 +7,7 @@
     <section class="catalog-detail mb-3">
         <h2>Registration summary</h2>
         <p>All semesters</p>
-        <dl class="mb-0">
+        <dl class="dashboard-metrics mb-0">
             <div><dt>Approved courses</dt><dd>@Model.Count(RegistrationStatus.Approved)</dd></div>
             <div><dt>Pending requests</dt><dd>@Model.Count(RegistrationStatus.Pending)</dd></div>
             <div><dt>Denied</dt><dd>@Model.Count(RegistrationStatus.Denied)</dd></div>
@@ -21,7 +21,7 @@
         }
         else
         {
-            <dl class="mb-0">
+            <dl class="dashboard-metrics mb-0">
                 @foreach (var semester in Model.Semesters)
                 {
                     <div><dt>@semester.Semester.Label</dt><dd>@semester.ApprovedCredits</dd></div>

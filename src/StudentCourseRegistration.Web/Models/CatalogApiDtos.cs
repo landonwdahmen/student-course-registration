@@ -4,6 +4,7 @@ using StudentCourseRegistration.Web.Services;
 
 namespace StudentCourseRegistration.Web.Models;
 
+/// <summary>Binds supported catalog query string values before the API calls the catalog service.</summary>
 public sealed class CatalogApiQuery
 {
     [StringLength(120)]
@@ -27,6 +28,7 @@ public sealed record CatalogOfferingResponse(int OfferingId, string Number, stri
     IReadOnlyList<string> Prerequisites, string? Eligibility, bool MissingPrerequisites, string? RegistrationStatus,
     bool CanRequest, bool CanResubmit, string DetailsUrl);
 
+// Bind only the intended request fields. Student ownership comes from the authenticated cookie.
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed class CreateRegistrationsRequest : IValidatableObject
 {

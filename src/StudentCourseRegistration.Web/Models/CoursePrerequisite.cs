@@ -1,5 +1,6 @@
 namespace StudentCourseRegistration.Web.Models;
 
+/// <summary>Links a course to a directly required course using two foreign keys to the course table.</summary>
 public class CoursePrerequisite
 {
     public int CourseId { get; set; }

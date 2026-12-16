@@ -4,6 +4,7 @@ using StudentCourseRegistration.Web.Models;
 
 namespace StudentCourseRegistration.Web.Services;
 
+/// <summary>Projects registration counts and approved credits from PostgreSQL for the two dashboard audiences.</summary>
 public class RegistrationDashboard(ApplicationDbContext db)
 {
     public async Task<StudentDashboardViewModel> ForStudentAsync(string? userId, CancellationToken cancellationToken)

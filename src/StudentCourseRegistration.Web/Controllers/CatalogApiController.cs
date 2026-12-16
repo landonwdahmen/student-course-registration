@@ -6,6 +6,7 @@ using StudentCourseRegistration.Web.Services;
 
 namespace StudentCourseRegistration.Web.Controllers;
 
+/// <summary>Returns a student-specific catalog and eligibility indicators as explicit JSON DTOs.</summary>
 [ApiController]
 [Route("api/course-offerings")]
 [Authorize(Roles = RoleNames.Student)]

@@ -4,6 +4,7 @@ using StudentCourseRegistration.Web.Models;
 
 namespace StudentCourseRegistration.Web.Controllers;
 
+/// <summary>Serves the public landing page and the general MVC error view.</summary>
 public class HomeController : Controller
 {
     public IActionResult Index()

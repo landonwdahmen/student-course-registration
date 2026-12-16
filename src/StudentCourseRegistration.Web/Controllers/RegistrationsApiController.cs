@@ -7,6 +7,7 @@ using StudentCourseRegistration.Web.Services;
 
 namespace StudentCourseRegistration.Web.Controllers;
 
+/// <summary>Binds JSON requests and delegates to the same registration rules used by MVC.</summary>
 [ApiController]
 [Route("api/registrations")]
 [Authorize(Roles = RoleNames.Student)]

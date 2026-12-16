@@ -6,6 +6,7 @@ using StudentCourseRegistration.Web.Services;
 
 namespace StudentCourseRegistration.Web.Controllers;
 
+/// <summary>Shows counts and credits for the student resolved from the authenticated account.</summary>
 [Authorize(Roles = RoleNames.Student)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class StudentDashboardController(RegistrationDashboard dashboard, UserManager<ApplicationUser> userManager) : Controller

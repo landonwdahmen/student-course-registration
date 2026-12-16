@@ -6,6 +6,7 @@ using StudentCourseRegistration.Web.Models;
 namespace StudentCourseRegistration.Web.Controllers;
 
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+/// <summary>Uses Identity to establish and end the session and sends signed-in users to their role's dashboard.</summary>
 public class AccountController(SignInManager<ApplicationUser> signInManager) : Controller
 {
     [AllowAnonymous]

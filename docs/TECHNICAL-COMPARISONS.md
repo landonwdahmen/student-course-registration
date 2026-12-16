@@ -2,6 +2,8 @@
 
 Paths below are relative to `src/StudentCourseRegistration.Web` unless noted.
 
+For a guided trace through the C#, Razor, EF Core and Fetch implementations, use the [junior developer guide](LEARNING.md). Both catalog paths use the same service outcomes. In Version 2.0, the asynchronous client also derives success and failure totals from the API's explicit per-offering result.
+
 | Topic | Implementation and tradeoff |
 |---|---|
 | MVC form and POST–Redirect–GET vs. Fetch and JSON | `Controllers/CourseCatalogController.cs` binds form values, calls `RegistrationService`, saves feedback in TempData and redirects to a GET that renders the catalog. Browser refresh then repeats the GET. `wwwroot/js/course-catalog.js` sends JSON with Fetch and updates rows or text after awaiting the response. Fetch keeps the current page and supports mixed outcomes in place. It also needs loading, cancellation and uncertain-write handling. Razor supports ordinary navigation and works with JavaScript disabled. |

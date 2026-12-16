@@ -7,7 +7,7 @@
     <p class="description">Review prerequisites and decide pending requests.</p>
     <div class="catalog-detail mb-3">
         <h2>Requests across all semesters</h2>
-        <dl class="mb-0">
+        <dl class="dashboard-metrics mb-0">
             @foreach (var status in Enum.GetValues<RegistrationStatus>())
             {
                 <div><dt>@status</dt><dd>@Model.GetValueOrDefault(status)</dd></div>

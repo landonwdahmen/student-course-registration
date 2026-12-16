@@ -5,6 +5,7 @@ using StudentCourseRegistration.Web.Services;
 
 namespace StudentCourseRegistration.Web.Controllers;
 
+/// <summary>Shows school-wide registration counts behind the administrator role check.</summary>
 [Authorize(Roles = RoleNames.Administrator)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class AdministratorDashboardController(RegistrationDashboard dashboard) : Controller

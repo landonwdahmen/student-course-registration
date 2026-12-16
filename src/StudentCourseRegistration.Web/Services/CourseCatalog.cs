@@ -4,6 +4,7 @@ using StudentCourseRegistration.Web.Models;
 
 namespace StudentCourseRegistration.Web.Services;
 
+/// <summary>Queries available offerings, applies normalized filters and projects semester groups for both catalog endpoints.</summary>
 public class CourseCatalog(ApplicationDbContext db, TimeProvider clock) : ICourseCatalog
 {
     private const int MaxSearchLength = 120;

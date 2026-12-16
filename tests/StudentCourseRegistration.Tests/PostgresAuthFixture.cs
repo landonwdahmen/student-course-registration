@@ -18,6 +18,7 @@ public class PostgresCollection : ICollectionFixture<PostgresAuthFixture>
     public const string Name = "PostgreSQL integration";
 }
 
+/// <summary>Runs the real application and migrations in a temporary database with generated test credentials.</summary>
 public sealed class PostgresAuthFixture : IAsyncLifetime
 {
     private readonly WebApplicationFactory<Program> _factory = new();
@@ -43,6 +44,7 @@ public sealed class PostgresAuthFixture : IAsyncLifetime
             throw new InvalidOperationException("Run the integration tests against this repository's loopback PostgreSQL service.");
         }
 
+        // Disable pooling so closed test sessions cannot keep the disposable database open during cleanup.
         connection.Pooling = false;
         connection.Database = "postgres";
         _maintenanceConnection = connection.ConnectionString;

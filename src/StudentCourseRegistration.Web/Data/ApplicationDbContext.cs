@@ -4,6 +4,7 @@ using StudentCourseRegistration.Web.Models;
 
 namespace StudentCourseRegistration.Web.Data;
 
+/// <summary>Combines Identity tables with the academic model and configures the database constraints that enforce its relationships.</summary>
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
     public const string UniqueStudentOffering = "IX_Registrations_StudentId_CourseOfferingId";

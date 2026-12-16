@@ -40,7 +40,7 @@ Supported sort values are `number-asc`, `number-desc`, `name-asc`, `name-desc`, 
 }
 ```
 
-A well-formed submission returns one outcome per distinct offering in input order, including when every result is unsuccessful. `200` describes successful processing of the request envelope. Each `succeeded` value describes the individual operation, with independent saves for eligible offerings. Duplicate records, unknown or expired offerings, missing prerequisites or profiles, invalid transitions and stale versions use unsuccessful outcomes. Use the structured fields for client decisions and the message for display. On an unconfirmed submission, check My Registrations before retrying.
+A well-formed submission returns one outcome per distinct offering in input order, including when every result is unsuccessful. `200` describes successful processing of the request envelope. Each `succeeded` value describes the individual operation, with independent saves for eligible offerings. Duplicate records, unknown or expired offerings, missing prerequisites or profiles, invalid transitions and stale versions use unsuccessful outcomes. The catalog calculates its success and failure counts from those outcomes and displays each service message. On an unconfirmed submission, check My Registrations, then reload the catalog before submitting again. A filter change alone leaves registration submission disabled.
 
 | HTTP status | Meaning |
 |---|---|

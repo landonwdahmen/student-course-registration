@@ -1,5 +1,6 @@
 namespace StudentCourseRegistration.Web.Models;
 
+/// <summary>Describes a subject independent of any semester in which it is offered.</summary>
 public class Course
 {
     public int Id { get; set; }

@@ -1,5 +1,6 @@
 namespace StudentCourseRegistration.Web.Models;
 
+/// <summary>Links a student academic profile to one Identity account and owns its completion and registration rows.</summary>
 public class Student
 {
     public int Id { get; set; }

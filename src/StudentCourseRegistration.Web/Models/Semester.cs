@@ -7,6 +7,7 @@ public enum AcademicTerm
     Fall = 3
 }
 
+/// <summary>Defines the term dates and year used to group offerings and determine availability.</summary>
 public class Semester
 {
     public int Id { get; set; }
