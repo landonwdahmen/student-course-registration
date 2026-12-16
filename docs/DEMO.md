@@ -38,3 +38,14 @@ The recovery command relies on the operator matching the exact printed name to t
 For a five-minute fallback, submit CSC 150, CSC 250 and ENGL 101 together, show the mixed result, approve CSC 150, deny ENGL 101, then show the student's enrollment and drop it.
 
 For a stale form check, open the same pending request in two administrator tabs. Decide it in one tab, then submit the old form in the second. Expect a message asking you to review the current state.
+
+## Version 2.0 rehearsal
+
+Start a fresh [disposable database rehearsal](#rehearse-in-a-disposable-database) before any state changes. Open Chromium DevTools **Network** and use the **Fetch/XHR** filter to see the JSON requests. Sign in as `student1` using the ignored account file.
+
+1. Browse the catalog. Search for `software`, pick **Fall 2027**, select **Course name (Z–A)** and choose **Apply**. Expect a GET to `/api/course-offerings` and CSC 350 before CSC 410. Follow CSC 410 and use **Back to course catalog** to see the restored filters. Search for a nonexistent course to see the empty state.
+2. Clear filters, choose **Spring 2027**, then select CSC 150 and CSC 250. Choose **Request selected courses**. Inspect the JSON POST and the two outcomes. CSC 150 should immediately show **Request pending**. CSC 250 should explain that CSC 150 has yet to be completed.
+3. With a loaded catalog page, choose **Offline** in DevTools Network throttling. Apply a different search and check that the existing results remain visible. Select an unrequested offering and submit. Check for the unconfirmed-submission message and disabled request button. Restore **No throttling**, check My Registrations, and reload the catalog before another submission.
+4. In Chromium DevTools press **Ctrl+Shift+P**, run **Disable JavaScript**, then reload with DevTools open. Filter to Spring 2027 and `ENGL 101`, choose **Apply**, then request ENGL 101. Observe the MVC form POST and redirected GET and the Pending feedback. Run **Enable JavaScript** when finished.
+5. Visit the student dashboard and check two Pending requests if you used a fresh rehearsal and both writes succeeded. Sign in as `admin`, open the Pending queue via the administrator dashboard and approve CSC 150. Check that the administrator's counts change. Return as `student1` to see 4 approved credits for Spring 2027 and one Pending registration.
+6. Close the browser tabs and press Enter in the rehearsal shell. Expect the disposable database removal, reconnection to `student_registration` and matching development fingerprints and row versions.

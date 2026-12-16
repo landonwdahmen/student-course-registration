@@ -9,7 +9,7 @@
 | M4 | Complete | Server checks completions and accepts or rejects registration requests with feedback. |
 | M5 | Complete | Students manage registrations and administrators review and decide requests. |
 | M6 | Complete | All 16 requirements verified, security reviewed and local Version 1.0 prepared. |
-| M7 | Conditional | After successful Version 1.0, evaluate enhancements and compare technical approaches. |
+| M7 | Complete | Same-origin JSON API, progressively enhanced catalog, dashboard summaries and verified technical comparisons. |
 | M8 | Conditional | Regression checks pass for Version 2.0 release. |
 | M9 | Planned | Rehearse the demo and technical walkthrough. |
 
@@ -36,3 +36,7 @@ Review R10, R11, R12, R14, R15 and R16 against the [M5 verification evidence](TE
 ## M6 review gate
 
 Review the [requirements matrix](REQUIREMENTS.md), [verification evidence](TESTING.md), [security review](SECURITY-REVIEW.md), [rehearsal](DEMO.md) and [release notes](RELEASE-NOTES.md). Owner approved M6 on December 14, 2026.
+
+## M7 review gate
+
+Owner authorized development on December 14, 2026. Review the [API contract](API.md), [technical comparisons](TECHNICAL-COMPARISONS.md), [M7 test evidence](TESTING.md#m7-evidence---december-14-2026) and [browser rehearsal](DEMO.md#version-20-rehearsal). Owner approved M7 on December 16, 2026.

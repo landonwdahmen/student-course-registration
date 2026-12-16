@@ -29,7 +29,7 @@
                 <dd>
                     @if (details.Course.Prerequisites.Count == 0)
                     {
-                        <span class="catalog-muted">None</span>
+                        <span class="catalog-muted">No prerequisites</span>
                     }
                     else
                     {
@@ -39,6 +39,10 @@
                                 <li><strong>@prerequisite.Number</strong> @prerequisite.Name</li>
                             }
                         </ul>
+                        @if (option is not null)
+                        {
+                            <p class="@(option.Missing.Count > 0 ? "registration-error mb-0" : "catalog-muted mb-0")">@option.Eligibility</p>
+                        }
                     }
                 </dd>
             </div>
@@ -59,7 +63,6 @@
         }
         else
         {
-            <p class="@(option.Missing.Count > 0 ? "registration-error mb-0" : "catalog-muted mb-0")">@option.Eligibility</p>
             @if (option.CanResubmit)
             {
                 <span class="registration-status" data-status="@option.ExistingStatus">@option.ExistingStatus</span>

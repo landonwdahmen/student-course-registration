@@ -48,3 +48,10 @@
 - Use existing migrations for the rehearsal, with an independent database and read-only development fingerprints. Keep local CSS, system fonts and small progressive JavaScript enhancements.
 - Keep the PostgreSQL 16.16 image already installed. Upstream lists 16.16 as the supported current minor version for PostgreSQL 16 on December 11, 2026. Its notes include security fixes and post-upgrade index guidance. The project moved to this version before creating the application schema. This check covers PostgreSQL upstream advisories. [Version policy](https://www.postgresql.org/support/versioning/) [16.16 release notes](https://www.postgresql.org/docs/release/16.16/)
 - Keep the existing package versions after an audited restore and direct/transitive check. The Newtonsoft.Json 13.0.4 package verification exited 0 with a warning about the author timestamp revocation endpoint. Keep the warning open. See [M6 verification](TESTING.md#m6-evidence---december-11-2026).
+
+## M7 decisions
+
+- Use `[ApiController]` and explicit DTOs beside MVC. Retain Identity cookies, role authorization, and the global antiforgery filter. Send the catalog request token in a header for JSON POSTs. The API uses generic Problem Details for unexpected errors and returns the platform's API challenge and forbid statuses.
+- Return HTTP 200 for a processed batch and describe each distinct offering's result in JSON. New requests and versioned resubmissions use separate actions to preserve the lifecycle and replay protection. Details, student registration management and administrator decisions continue through Razor forms.
+- Enhance the catalog with one local script. Abort superseded searches, preserve filtered links, render messages as text, and give the student a way to verify an ambiguous write before retrying. Keep the rendered Razor forms usable with scripts disabled.
+- Use one grouped query per dashboard. Student approval and pending counts span all semesters, and credits count only currently Approved offerings within each named semester. Administrator counts span all registrations. Verify the parameterized SQL example on the isolated fixture and use LINQ in production.

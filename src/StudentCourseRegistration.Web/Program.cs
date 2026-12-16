@@ -9,7 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
-    .AddSessionStateTempDataProvider();
+    .AddSessionStateTempDataProvider()
+    .AddJsonOptions(options => options.AllowInputFormatterExceptionMessages = false);
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -17,7 +18,12 @@ builder.Services.AddSession(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Lax;
 });
-builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.HeaderName = "RequestVerificationToken";
+});
+builder.Services.AddProblemDetails();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("Registration")
@@ -36,6 +42,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICourseCatalog, CourseCatalog>();
 builder.Services.AddScoped<RegistrationService>();
+builder.Services.AddScoped<RegistrationDashboard>();
 
 var app = builder.Build();
 
@@ -67,6 +74,21 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"), api =>
+{
+    api.UseExceptionHandler(new ExceptionHandlerOptions
+    {
+        StatusCodeSelector = error => error is BadHttpRequestException badRequest
+            ? badRequest.StatusCode : StatusCodes.Status500InternalServerError,
+        ExceptionHandler = context => Results.Problem(statusCode: context.Response.StatusCode).ExecuteAsync(context)
+    });
+    api.UseStatusCodePages();
+    api.Use(async (context, next) =>
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        await next(context);
+    });
+});
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseAuthentication();

@@ -1,13 +1,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentCourseRegistration.Web.Models;
+using StudentCourseRegistration.Web.Services;
 
 namespace StudentCourseRegistration.Web.Controllers;
 
 [Authorize(Roles = RoleNames.Administrator)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class AdministratorDashboardController : Controller
+public class AdministratorDashboardController(RegistrationDashboard dashboard) : Controller
 {
     [HttpGet]
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+        => View(await dashboard.ForAdministratorAsync(cancellationToken));
 }

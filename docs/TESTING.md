@@ -1,5 +1,40 @@
 # Verification
 
+## M7 evidence - December 14, 2026
+
+The starting worktree was clean. The annotated `v1.0.0` tag and HEAD resolved to `fb5a15627416622a8b0ccf71b8a84f2caaebb25c`. The repository's already healthy PostgreSQL 16.16 service occupied `127.0.0.1:5435`.
+
+Run these checks from the repository root in PowerShell. Run the [disposable browser rehearsal](DEMO.md#version-20-rehearsal) separately from the automated tests.
+
+```powershell
+Set-Location C:\Dev\Projects\student-course-registration
+git status --short
+git cat-file -t v1.0.0
+git rev-parse HEAD 'v1.0.0^{}'
+dotnet restore StudentCourseRegistration.slnx
+dotnet tool restore
+.\scripts\Set-LocalDatabase.ps1
+docker compose -p student-registration ps postgres
+dotnet build StudentCourseRegistration.slnx --no-restore
+dotnet test StudentCourseRegistration.slnx --no-build
+dotnet build StudentCourseRegistration.slnx --no-restore -c Release
+dotnet test StudentCourseRegistration.slnx --no-build -c Release
+dotnet ef migrations has-pending-model-changes --project src/StudentCourseRegistration.Web --no-build
+node --check src/StudentCourseRegistration.Web/wwwroot/js/course-catalog.js
+git diff --check
+.\scripts\Start-RegistrationRehearsal.ps1
+```
+
+- Restore and EF tool restore succeeded. Debug and Release built with zero warnings and errors, and both suites passed 91 cases with zero failures or skips. EF reported no pending model changes and JavaScript passed the Node syntax check.
+- Five new API cases cover cookie challenge and forbid, query and response contracts, antiforgery, malformed payload validation, mixed outcomes, duplicates, ownership, MVC parity and stale-version resubmission. The dashboard test checks scoped totals and confirms SQL/LINQ parity for a student with 4 approved credits in Spring and 4 in Fall.
+- Trusted HTTPS returned HTTP 200 for both local scripts, site and Bootstrap CSS, and both local SVGs. A signed-in POST exceeding 4 KiB returned HTTP 413 with Problem Details.
+- In the browser, the Fall software filter returned CSC 350 followed by CSC 410. Details links carried search, semester and sort. An empty search showed the empty state. A same-page JSON batch put CSC 150 in Pending and reported the missing prerequisite for CSC 250.
+- A scoped database failure and a separate dropped connection both left the previous search results visible. The ambiguous POST displayed a check-My-Registrations message and disabled further submission. A browser pass with scripts blocked by a temporary loopback response policy used an MVC GET for filtering and a form POST followed by the redirected GET for ENGL 101. Pending feedback appeared after the redirect.
+- The rehearsal removed its disposable database and matched all development table fingerprints and registration versions. Development IDs 1 and 2 remained Pending at row versions 1377 and 1378. The verification scopes used the repository's Compose service and disposable databases.
+- The existing Newtonsoft.Json timestamp revocation warning remains open from the Version 1.0 evidence below.
+
+## Version 1.0 verification
+
 Run commands from the repository root in PowerShell. See the [setup guide](../README.md) for prerequisites.
 
 ## Automated
@@ -278,3 +313,19 @@ dotnet nuget verify "$HOME\.nuget\packages\newtonsoft.json\13.0.4\newtonsoft.jso
 - The previously documented Newtonsoft.Json timestamp certificate revocation warning remains unresolved.
 - Full screen-reader testing, comprehensive production security testing and disconnected cold-start verification remain outside the completed verification scope.
 - M6 and Version 1.0 were reviewed and accepted by the owner on December 14, 2026. The Git release checkpoint is a separate step.
+
+## Independent M7 owner verification - December 16, 2026
+
+- Automated tests passed: 91 of 91, with no failures or skips.
+- EF Core reported no pending model changes.
+- Catalog search, filtering, sorting and prerequisite indicators verified.
+- JSON API responses reviewed for course browsing and mixed registration outcomes.
+- Fetch-enhanced registration and dashboard calculations verified.
+- Network failure recovery and JavaScript-disabled MVC fallback reviewed.
+- Original development registration records remained unchanged.
+- Temporary database cleanup verified following the initial M7 rehearsal.
+- Local credential files remained excluded from Git.
+- Version 1.0 tag remained unchanged.
+- Newtonsoft.Json 13.0.4 signature verification returned exit code 0.
+- NU3018 and NU3028 certificate revocation warnings remain unresolved because the revocation servers could not be reached.
+- M7 was reviewed and accepted by the owner.

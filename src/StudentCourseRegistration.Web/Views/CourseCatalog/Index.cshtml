@@ -8,13 +8,19 @@
         ("semester-asc", "Semester (earliest first)"), ("semester-desc", "Semester (latest first)")
     ];
 }
-<section class="academic-panel">
+@section Scripts {
+    <script src="~/js/course-catalog.js" asp-append-version="true" defer></script>
+}
+<section class="academic-panel" data-catalog-api="@Url.Action("Browse", "CatalogApi")"
+         data-registration-api="@Url.Action("Create", "RegistrationsApi")"
+         data-max-offerings="@StudentCourseRegistration.Web.Services.RegistrationService.MaxOfferings">
     <h1>Course catalog</h1>
     @if (ViewData["RegistrationFeedback"] is RegistrationSubmission feedback)
     {
         <partial name="_RegistrationFeedback" model="feedback" />
     }
-    <form class="catalog-filters" asp-action="Index" method="get" role="search" aria-label="Filter course catalog">
+    <form class="catalog-filters" asp-action="Index" method="get" role="search" aria-label="Filter course catalog"
+          data-catalog-filters>
         <div>
             <label class="form-label" for="search">Course number or name</label>
             <input class="form-control" type="search" id="search" name="search" maxlength="120" value="@Model.Query.Search" />
@@ -44,25 +50,24 @@
         </div>
     </form>
 
-    @if (Model.Groups.Count == 0)
-    {
-        <p class="catalog-empty">No available courses match your selections.</p>
-    }
-    else
-    {
-        <form asp-action="RequestRegistration" method="post" data-registration-form>
+    <p role="status" data-catalog-status></p>
+    <div aria-live="polite" data-catalog-feedback></div>
+    <form asp-action="RequestRegistration" method="post" data-catalog-registration>
             <partial name="_CatalogQueryFields" model="Model.Query" />
-            @if (Model.Registration?.HasStudentProfile == true)
-            {
-                <div class="registration-actions">
+            <div data-catalog-actions hidden="@(Model.Groups.Count == 0)">
+                <div class="registration-actions" data-request-actions hidden="@(Model.Registration?.HasStudentProfile != true)">
                     <button type="submit" class="btn btn-forest">Request selected courses</button>
                     <span data-selection-count aria-live="polite"></span>
                     <span class="catalog-muted">Requests stay pending until an administrator approves them.</span>
                 </div>
-            }
-            else
+                <p class="catalog-muted mt-3" data-profile-required hidden="@(Model.Registration?.HasStudentProfile == true)">
+                    A student profile is required to request registration.
+                </p>
+            </div>
+            <div data-catalog-results>
+            @if (Model.Groups.Count == 0)
             {
-                <p class="catalog-muted mt-3">A student profile is required to request registration.</p>
+                <p class="catalog-empty">No available courses match your selections.</p>
             }
             @foreach (var group in Model.Groups)
             {
@@ -82,7 +87,7 @@
                                 @foreach (var course in group.Courses)
                                 {
                                     var option = Model.Registration?.ByOffering.GetValueOrDefault(course.OfferingId);
-                                    <tr>
+                                    <tr data-offering-id="@course.OfferingId">
                                         <th scope="row">@course.Number</th>
                                         <td>
                                             <div class="catalog-course-choice">
@@ -110,7 +115,7 @@
                                         <td>
                                             @if (course.Prerequisites.Count == 0)
                                             {
-                                                <span class="catalog-muted">None</span>
+                                                <span class="catalog-muted">No prerequisites</span>
                                             }
                                             else
                                             {
@@ -137,6 +142,24 @@
                     </div>
                 </section>
             }
-        </form>
-    }
+            </div>
+    </form>
+    <template data-catalog-term>
+        <section class="catalog-term">
+            <h2></h2>
+            <div class="table-responsive" tabindex="0" role="region">
+                <table class="catalog-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Number</th>
+                            <th scope="col">Course</th>
+                            <th scope="col">Credits</th>
+                            <th scope="col">Prerequisites</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </template>
 </section>

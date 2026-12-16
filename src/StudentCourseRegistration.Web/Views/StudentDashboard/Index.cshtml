@@ -1,8 +1,34 @@
+@model StudentDashboardViewModel
 @{
     ViewData["Title"] = "Student dashboard";
 }
 <section class="academic-panel">
     <h1>Student dashboard</h1>
+    <section class="catalog-detail mb-3">
+        <h2>Registration summary</h2>
+        <p>All semesters</p>
+        <dl class="mb-0">
+            <div><dt>Approved courses</dt><dd>@Model.Count(RegistrationStatus.Approved)</dd></div>
+            <div><dt>Pending requests</dt><dd>@Model.Count(RegistrationStatus.Pending)</dd></div>
+            <div><dt>Denied</dt><dd>@Model.Count(RegistrationStatus.Denied)</dd></div>
+            <div><dt>Withdrawn</dt><dd>@Model.Count(RegistrationStatus.Withdrawn)</dd></div>
+            <div><dt>Dropped</dt><dd>@Model.Count(RegistrationStatus.Dropped)</dd></div>
+        </dl>
+        <h3 class="h5 mt-3">Approved credits by semester</h3>
+        @if (Model.Semesters.Count == 0)
+        {
+            <p class="mb-0">No registrations yet.</p>
+        }
+        else
+        {
+            <dl class="mb-0">
+                @foreach (var semester in Model.Semesters)
+                {
+                    <div><dt>@semester.Semester.Label</dt><dd>@semester.ApprovedCredits</dd></div>
+                }
+            </dl>
+        }
+    </section>
     <div class="dashboard-cards">
         <div class="catalog-detail">
             <h2>My Registrations</h2>

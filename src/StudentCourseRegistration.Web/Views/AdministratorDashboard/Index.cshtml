@@ -1,8 +1,19 @@
+@model IReadOnlyDictionary<RegistrationStatus, int>
 @{
     ViewData["Title"] = "Administrator dashboard";
 }
 <section class="dashboard-panel">
     <h1>Administrator dashboard</h1>
     <p class="description">Review prerequisites and decide pending requests.</p>
-    <a class="btn btn-forest" asp-controller="RegistrationRequests" asp-action="Index">Registration requests</a>
+    <div class="catalog-detail mb-3">
+        <h2>Requests across all semesters</h2>
+        <dl class="mb-0">
+            @foreach (var status in Enum.GetValues<RegistrationStatus>())
+            {
+                <div><dt>@status</dt><dd>@Model.GetValueOrDefault(status)</dd></div>
+            }
+        </dl>
+    </div>
+    <a class="btn btn-forest" asp-controller="RegistrationRequests" asp-action="Index"
+       asp-route-status="@RegistrationStatus.Pending">Registration requests</a>
 </section>

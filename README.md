@@ -2,6 +2,8 @@
 
 A .NET 10 ASP.NET Core MVC application for student registration and administrator review. Students browse courses, request registration and manage enrollment. Administrators review prerequisites and approve or deny requests. ASP.NET Core Identity handles sign-in and PostgreSQL stores academic and registration records. See the [requirements and verification matrix](docs/REQUIREMENTS.md) and [Version 1.0 release notes](docs/RELEASE-NOTES.md).
 
+The Version 2.0 work in M7 adds a same-origin JSON API, an asynchronous catalog and data-derived dashboards. [API contract](docs/API.md) · [Technical comparisons](docs/TECHNICAL-COMPARISONS.md)
+
 ## Local setup in PowerShell
 
 Use .NET SDK 10.0.404 or a later 10.0.4xx patch, a trusted ASP.NET Core HTTPS development certificate, and Docker Desktop with Linux containers and Compose. The first restore and any missing image require network access.
