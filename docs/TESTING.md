@@ -424,3 +424,13 @@ The owner reviewed the student dashboard, catalog guidance and registration resu
 ### Rehearsal cleanup
 
 Before the rehearsal, development registrations 1 and 2 were Pending with `xmin` values 1377 and 1378, respectively. The rehearsal script removed the disposable database, reconnected to `student_registration` and confirmed that the development table fingerprints and registration versions matched the baseline.
+
+## GitHub Actions CI verification - December 16, 2026
+
+- The first GitHub Actions workflow succeeded on an independent Ubuntu runner for both Debug and Release.
+- Both configurations built with zero warnings and errors.
+- Each configuration passed all 91 automated tests with zero failures or skips.
+- CI uses isolated PostgreSQL containers and generated temporary credentials.
+- The workflow runs on pushes and pull requests involving main and supports manual execution.
+- [Successful initial CI run](https://github.com/landonwdahmen/student-course-registration/actions/runs/49960780058)
+

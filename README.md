@@ -1,5 +1,7 @@
 # Student Course Registration
 
+[![Build and test](https://github.com/landonwdahmen/student-course-registration/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/landonwdahmen/student-course-registration/actions/workflows/ci.yml)
+
 A .NET 10 ASP.NET Core MVC application for student registration and administrator review. Students browse courses, request registration and manage enrollment. Administrators review prerequisites and approve or deny requests. ASP.NET Core Identity handles sign-in and PostgreSQL stores academic and registration records. See the [requirements and verification matrix](docs/REQUIREMENTS.md) and [release notes](docs/RELEASE-NOTES.md).
 
 Version 2.0 was accepted on December 16, 2026, for local demonstration and independent technical review. All 16 original requirements remain satisfied, and all 91 automated tests passed in both Debug and Release. Version 2.0 adds a same-origin JSON API, an asynchronous catalog and database-backed dashboards. [API contract](docs/API.md) · [Technical comparisons](docs/TECHNICAL-COMPARISONS.md)
